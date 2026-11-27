@@ -1,17 +1,9 @@
 {
-  "bulletin": "Visa Bulletin For November 2026",
-  "checked_at": "2026-11-03T00:19:06.629Z",
+  "bulletin": "Visa Bulletin For December 2026",
+  "checked_at": "2026-11-27T18:54:18.673Z",
   "data_source": "U.S. Department of State (official)",
   "eb3_all_chargeability_final_action_date": "15JUN24",
   "history": [
-    {
-      "bulletin": "Visa Bulletin For December 2024",
-      "eb3_all_chargeability_final_action_date": "15NOV22",
-      "month": 12,
-      "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2025/visa-bulletin-for-december-2024.html",
-      "verification": "legacy_cached",
-      "year": 2024
-    },
     {
       "bulletin": "Visa Bulletin For January 2025",
       "eb3_all_chargeability_final_action_date": "01DEC22",
@@ -195,24 +187,32 @@
       "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-november-2026.html",
       "verification": "official",
       "year": 2026
+    },
+    {
+      "bulletin": "Visa Bulletin For December 2026",
+      "eb3_all_chargeability_final_action_date": "15JUN24",
+      "month": 12,
+      "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html",
+      "verification": "official",
+      "year": 2026
     }
   ],
-  "month": 11,
+  "month": 12,
   "movement_from_previous_bulletin": {
-    "days": 31,
-    "kind": "advanced",
-    "label": "\u524d\u9032 31 \u5929",
-    "months": 1
+    "days": 0,
+    "kind": "same",
+    "label": "\u7dad\u6301\u4e0d\u8b8a",
+    "months": 0
   },
   "official_verified": true,
-  "previous_bulletin": "Visa Bulletin For October 2026",
-  "previous_bulletin_eb3_all_chargeability_final_action_date": "15MAY24",
-  "previous_bulletin_source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html",
-  "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-november-2026.html",
+  "previous_bulletin": "Visa Bulletin For November 2026",
+  "previous_bulletin_eb3_all_chargeability_final_action_date": "15JUN24",
+  "previous_bulletin_source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-november-2026.html",
+  "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html",
   "verification_sources": [
     "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html",
-    "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-november-2026.html",
-    "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html"
+    "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html",
+    "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-november-2026.html"
   ],
   "year": 2026
 }
