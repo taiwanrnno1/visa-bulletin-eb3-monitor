@@ -169,11 +169,16 @@ function showFreshness() {
   $("noticeText").hidden = state.live;
   $("noticeText").textContent = state.live ? "" : "暫時無法確認最新排期，以下比對使用上次核對的資料。請查閱國務院原文。";
   $("sharePreview").textContent = [
-    `${state.live ? "" : "【備存資料，請核對原文】"}台灣 EB-3 ｜ ${issue(current)}排期${publication(current)}`,
-    `表 A 截止日　${valueLabel(current[FIELD])}（${current[FIELD]}）`,
-    `與上期相比　${movement(prior[FIELD],current[FIELD])}`,
-    `上期　${issue(prior)} · ${prior[FIELD]}${publication(prior)}`,
-    "黑咪快報　" + SITE
+    state.festive ? "🎄 黑咪快報｜Merry Christmas! 🐈‍⬛" : "🐈‍⬛ 黑咪快報｜排期更新",
+    ...(state.live ? [] : ["⚠️ 備存資料，請核對原文"]),
+    `🇹🇼 台灣 EB-3 ｜ ${issue(current)}排期${publication(current)}`,
+    "",
+    `📅 表 A 截止日　${valueLabel(current[FIELD])}（${current[FIELD]}）`,
+    `📊 與上期相比　${movement(prior[FIELD],current[FIELD])}`,
+    `🗓️ 上期　${issue(prior)} · ${prior[FIELD]}${publication(prior)}`,
+    "",
+    ...(state.festive ? ["🎁 等排期的你辛苦了，願下一份好消息就輪到你！🐾"] : []),
+    "✈️ 黑咪快報　" + SITE
   ].join("\n");
   $("copyShareCard").disabled = false;
 }
@@ -349,7 +354,7 @@ function seasonalTheme(now = new Date()) {
   document.documentElement.classList.toggle("christmas",active);
   $("flight").src = active ? "../assets/christmas.webp" : "../assets/flight.webp";
   $("holiday").hidden = !active;
-  if (state.current) renderHistory();
+  if (state.current) { renderHistory(); showFreshness(); }
 }
 
 async function subscription() {
