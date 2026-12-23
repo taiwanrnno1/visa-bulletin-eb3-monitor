@@ -171,7 +171,7 @@ dialog p,.legal p {margin:8px 0;color:#3d5775}
   .issue strong {font-size:16px}
   .sky h2 {font-size:14px}
   .value {display:block}
-  #dateValue {font-size:clamp(32px,9.5vw,48px)}
+  #dateValue {font-size:clamp(27px,9.1vw,48px)}
   #rawDate {display:block;font-size:13px;letter-spacing:.04em}
   .change {margin-top:10px}
   #movementValue {font-size:14px;padding:4px 10px}
@@ -242,6 +242,23 @@ dialog p,.legal p {margin:8px 0;color:#3d5775}
 }
 @media(max-width:560px){
   #holiday {font-size:16px;margin-bottom:7px}
-  .christmas .flight {top:34%;height:61%;width:37%;right:.5%}
+  .christmas .flight {top:34%;height:61%;width:36%;right:1%}
   .christmas .route {top:27%;width:44%}
+}
+
+@media(max-width:350px){
+  .christmas .flight,.flight {width:31%;right:1%;top:40%;height:47%}
+  .monitor {align-items:start}
+  #checkedAt {font-size:11px}
+  #dateValue {font-size:8.7vw}
+  .issue span {margin-left:-.5em}
+  .bar nav button {padding-inline:6px;min-width:36px}
+}
+@media(min-width:561px) and (max-width:645px){
+  .value {display:block}
+  #rawDate {display:block;font-size:14px}
+}
+@media(min-width:801px) and (max-width:900px){
+  .row button {padding-inline:10px}
+  input::placeholder {font-size:13px}
 }

@@ -391,7 +391,8 @@ async function toggleNotifications() {
     const key = await getJSON(WORKER+"/api/vapid-public-key");
     if (!key.ok || !key.publicKey) throw Error();
     const sub = existing || await registration.pushManager.subscribe({
-      userVisibleOnly:true, applicationServerKey:key.publicKey
+      userVisibleOnly:true,
+      applicationServerKey:Uint8Array.from(atob(key.publicKey.replace(/-/g,"+").replace(/_/g,"/")), c=>c.charCodeAt(0))
     });
     try {
       const reply = await fetch(WORKER+"/api/subscribe",{

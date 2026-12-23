@@ -105,3 +105,37 @@ test('no network never claims no change, static backup cannot outrank fresh clou
   assert.equal(nodes.noticeText.hidden,false);
   assert.equal(nodes.rawDate.textContent,ctx.cloud[field]);
 });
+
+test('mocked push opt-in sends only a subscription, cancellation does not re-register',async()=>{
+  const {run,nodes,ctx}=harness();
+  let sub = null, posts = [];
+  const pushManager = {
+    getSubscription:async()=>sub,
+    async subscribe({applicationServerKey}){
+      assert.equal(applicationServerKey.length, 3);
+      sub = { toJSON:()=>({endpoint:"fixture"}), unsubscribe:async()=>{ sub=null;return true; } };
+      return sub;
+    }
+  };
+  ctx.atob=atob;
+  ctx.AbortController=AbortController;
+  ctx.window.Notification=ctx.Notification={permission:"granted"};
+  ctx.window.PushManager={};
+  ctx.navigator.serviceWorker={
+    ready:Promise.resolve({pushManager}),register:async()=>{},getRegistration:async()=>({pushManager})
+  };
+  ctx.fetch=async(url,opts)=>{
+    if(opts.method==='POST') posts.push(JSON.parse(opts.body));
+    return {ok:true,json:async()=>({ok:true,publicKey:"YWJj"})};
+  };
+  nodes.enableNotifications.textContent='開啟通知';
+  nodes.pdInput.value='2024-01-14';
+  nodes.receiptInput.value='EAC1234567890';
+  await run('toggleNotifications()');
+  assert.deepEqual(posts,[{subscription:{endpoint:'fixture'}}]);
+  assert.equal(nodes.enableNotifications.textContent,'取消通知');
+  await run('toggleNotifications()');
+  assert.equal(sub,null);
+  assert.equal(nodes.enableNotifications.textContent,'開啟通知');
+  assert.equal(posts.length,1);
+});

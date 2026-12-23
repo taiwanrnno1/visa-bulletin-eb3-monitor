@@ -69,11 +69,35 @@ def fresh_state(result):
 EASTERN = ZoneInfo("America/New_York")
 
 # Online publication dates, not the CA/VO dateline or PDF creation date.
-# Oct–Dec: https://visabulletintracker.com/when-is-the-next-visa-bulletin
-# Dec: https://immigrationvisaattorney.com/december-2026-visa-bulletin/
-# Jan: https://immigrationvisaattorney.com/january-2027-visa-bulletin/
-RELEASES = {(2026, 10): '2026-09-29', (2026, 11): '2026-10-22',
-            (2026, 12): '2026-11-27', (2027, 1): '2026-12-22'}
+# Contemporaneous release reporting for archive backfill only. Cutoff values
+# are always taken from the monitor, never from the news reports.
+# Cross-check: https://www.f1jobs.io/resources/blog/december-2026-visa-bulletin-predictions-release-date
+RELEASES = {
+    (2025, 2): '2025-01-13',  # https://theh1bguy.com/f/the-h1b-guy-grades-february-2025-visa-bulletin-predictions
+    (2025, 3): '2025-02-11',  # https://theh1bguy.com/f/the-h1b-guy-grades-march-2025-visa-bulletin-predictions
+    (2025, 4): '2025-03-10',  # https://www.aila.org/library/visa-bulletin-for-april-2025
+    (2025, 5): '2025-04-11',  # https://fakhouryglobal.com/immigration-alerts/fgi-five-u-s-immigration-news-summary-week-of-april-18-2025/
+    (2025, 6): '2025-05-13',  # https://fakhouryglobal.com/immigration-alerts/fgi-five-u-s-immigration-news-summary-week-of-may-16-2025/
+    (2025, 7): '2025-06-10',  # https://www.aila.org/library/visa-bulletin-for-july-2025
+    (2025, 8): '2025-07-14',  # https://fakhouryglobal.com/immigration-alerts/fgi-five-u-s-immigration-news-summary-week-of-july-18-2025/
+    (2025, 9): '2025-08-12',  # https://eiglaw.com/september-2025-visa-bulletin-released/
+    (2025, 10): '2025-09-12',  # https://www.linkedin.com/posts/manifestlaw_visabulletin-immigrationupdates-immigrationnews-activity-7372449972065247232-HYsL
+    (2025, 11): '2025-10-15',  # https://fakhouryglobal.com/immigration-alerts/department-of-state-releases-visa-bulletin-for-november-2025-no-movement-in-the-employment-based-categories/
+    (2025, 12): '2025-11-14',  # https://fakhouryglobal.com/immigration-alerts/department-of-state-releases-visa-bulletin-for-december-2025-dates-for-filing-stay-the-same-some-advances-in-final-action-dates/
+    (2026, 1): '2025-12-17',  # https://blog.lucidtext.com/author/ebfive/page/2/
+    (2026, 2): '2026-01-12',  # https://www.fragomen.com/insights/united-states-february-2026-visa-bulletin-eb-categories-remain-the-same-except-modest-advancement-in-worldwide-eb-3-professionals-and-skilled-workers.html
+    (2026, 3): '2026-02-19',  # https://fakhouryglobal.com/immigration-alerts/fgi-update-this-weeks-summary-of-u-s-immigration-news-6/
+    (2026, 4): '2026-03-17',  # https://www.sanshalawoffice.com/major-forward-movement-continues-in-the-april-2026-visa-bulletin-file-your-green-card-before-this-window-closes
+    (2026, 5): '2026-04-14',  # https://fakhouryglobal.com/immigration-alerts/fgi-update-special-update-on-dos-visa-bulletin/
+    (2026, 6): '2026-05-13',  # https://fakhouryglobal.com/immigration-alerts/fgi-update-this-weeks-summary-of-u-s-immigration-news-15/
+    (2026, 7): '2026-06-16',  # https://eiglaw.com/july-2026-visa-bulletin-released/
+    (2026, 8): '2026-07-20',  # https://manifestlaw.com/news/august-2026-visa-bulletin-released-07-20-2026
+    (2026, 9): '2026-08-21',  # Git history, Aug 22 03:07 UTC (Aug 21 ET), corroborated by F1Jobs
+    (2026, 10): '2026-09-29',  # https://visabulletintracker.com/when-is-the-next-visa-bulletin
+    (2026, 11): '2026-10-22',  # https://eiglaw.com/november-2026-visa-bulletin-released/
+    (2026, 12): '2026-11-27',  # https://immigrationvisaattorney.com/december-2026-visa-bulletin/
+    (2027, 1): '2026-12-22',  # https://immigrationvisaattorney.com/january-2027-visa-bulletin/
+}
 
 
 def eastern_day(state):
