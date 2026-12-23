@@ -122,48 +122,27 @@ Then open:
 http://127.0.0.1:8787
 ```
 
-Keep the page open to get browser notifications. Click `Enable notifications`
-once, then the page will check every 30 minutes while it is open. The existing
-background automation and ntfy phone notifications are still the better choice
-for alerts when the page is closed.
+The dashboard reads the verified Cloudflare status and checks the public GitHub
+backup for publication metadata. It refreshes every 10 minutes. The GitHub
+Actions token does not trigger Pages rebuilds, so the current backup is read
+from the main branch with a same-origin fallback. While waiting for the next
+issue the hourly sync records one baseline per Eastern calendar day. A new
+issue gets a published_on date only when the previous and new official issues
+were observed on the same Eastern date, or a separately verified release date
+is listed in sync_cloud_state.py. Same-month revisions retain the date.
 
-The dashboard is in Chinese, shows a supportive message for advancement,
-no-change, or retrogression, and lets you save your own Priority Date to compare
-against the latest published EB-3 cutoff date.
+Priority dates and case numbers are saved only on explicit request in the
+browser. The USCIS link contains no receipt number. The local server serves
+only the public dashboard files and defaults to localhost. Its retired device
+and notification APIs are off by default. Only for isolated legacy local
+testing, set ENABLE_LEGACY_LOCAL_API=1. Do not expose these to the internet.
 
-## PWA and phone push
-
-The app now includes a PWA manifest, service worker, per-device PD storage, and
-web-push subscription endpoints.
-
-For local development:
-
-```sh
-python3 web_monitor.py
-```
-
-For deployment, install:
-
-```sh
-pip install -r requirements.txt
-```
-
-Then run:
-
-```sh
-python3 web_monitor.py
-```
-
-Use an HTTPS public URL. Android users can usually enable notifications from
-Chrome. iPhone users should add the site to the Home Screen, open it from there,
-then enable notifications.
-
-Each phone/browser gets its own `deviceId`; its PD and push subscription are
-stored separately in `push_users.json`, so people do not share or overwrite each
-other's PD.
-
-Keep the same VAPID keys between deploys. Either preserve `vapid_keys.json` or
-set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` as environment variables.
+Run python3 -m unittest discover and cd worker && npm test for validation.
+For iOS notifications, add the HTTPS site to the Home Screen first.
+The 2026 Christmas greeting is independent of the bulletin monitor. The
+date-limited workflow needs WORKER_BROADCAST_SECRET, discards reruns, and
+must not be retried after uncertain delivery. Remove the workflow after
+confirming delivery. The seasonal design expires at 2026-12-27 00:00 Taipei.
 
 ## Zero-token cloud monitor
 

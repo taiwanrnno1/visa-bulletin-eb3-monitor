@@ -1,0 +1,107 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const read = path => readFileSync(new URL('../../' + path,import.meta.url),'utf8');
+const app = read('web/app.js');
+const html = read('web/index.html');
+const snapshot = JSON.parse(read('visa_bulletin_state.json'));
+const field = 'eb3_all_chargeability_final_action_date';
+
+function harness() {
+  const node = () => ({
+    dataset:{}, parentElement:{dataset:{}}, value:'', textContent:'', children:[],
+    setAttribute(k,v){this[k]=v;}, querySelector(){return this;},
+    append(child){this.children.push(child);}, replaceChildren(...children){this.children=children;},
+    insertRow(){const row=node();this.append(row);return row;}, insertCell(){return node();}
+  });
+  const nodes = Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],node()]));
+  const saved = new Map();
+  const ctx = vm.createContext({
+    document:{getElementById:id=>nodes[id],createElement:node,createElementNS:node,
+      body:node(),documentElement:{classList:{toggle(){}}},querySelectorAll:()=>[],addEventListener(){}},
+    window:{setInterval(){}},navigator:{},setTimeout:()=>1,clearTimeout(){},
+    localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)},
+    snapshot:structuredClone(snapshot)
+  });
+  const run = code => vm.runInContext(code,ctx);
+  run(app.replace(/start\(\);\s*$/, ''));
+  return {run,nodes,saved,ctx};
+}
+
+test('dashboard uses only known DOM elements and official links', () => {
+  const {run,nodes}=harness();
+  for(const [,id] of app.matchAll(/\$\("([^"]+)"\)/g)) assert.ok(nodes[id],id);
+  assert.ok(run('validSnapshot(snapshot)'));
+  assert.equal(run('validSnapshot({...snapshot,history:[]})'),false);
+  assert.equal(run('validSnapshot({...snapshot,source_url:"https://example.com/"})'),false);
+  assert.doesNotMatch(app,/save-device|appReceiptNum|innerHTML/);
+});
+
+test('publication is independent of checking time and unknown dates stay unknown', () => {
+  const {run} = harness();
+  assert.match(run('publication({published_on:"2026-12-22"})'), /2026 年 12 月 22 日公告/);
+  assert.match(run('publication({checked_at:"2026-12-22T23:00:00Z"})'), /待確認/);
+  assert.match(run('publication({published_on:"2026-02-29"})'), /待確認/);
+  assert.equal(run('movement("15JUN24","15AUG24")'), '前進 61 天');
+  assert.equal(run('movement("01SEP24","15MAY24")'), '倒退 109 天');
+  assert.equal(run('movement("C","U")'), 'C → U');
+});
+
+test('history selection, stale warning, PD edges, local opt-in, clear and public share', () => {
+  const {run,nodes,saved,ctx} = harness();
+  run('refresh=async()=>{}; start()');
+  ctx.snapshot.checked_at=new Date().toISOString();
+  ctx.snapshot[field]=ctx.snapshot.history.at(-1)[field]='15AUG24';
+  run('render(snapshot,true,snapshot)');
+  assert.equal(nodes.noticeText.hidden,true);
+  assert.equal(nodes.historyRows.children.length,12);
+  for(const size of [6,24]) {
+    run('state.range='+size+';renderHistory()');
+    assert.equal(nodes.historyRows.children.length,Math.min(size,snapshot.history.length));
+    nodes.historySlider.value = '0'; nodes.historySlider.oninput();
+    assert.match(nodes.historyPoint.textContent,new RegExp(nodes.chartStart.textContent));
+  }
+  for(const [value,expected] of [['14AUG24',/早於截止日 1 天/],['15AUG24',/相同/],['2024-08-16',/晚於截止日 1 天/],['31FEB24',/有效日期/]]) {
+    nodes.pdInput.value=value; nodes.pdInput.oninput();
+    assert.match(nodes.progressBadge.textContent,expected);
+  }
+  nodes.pdInput.value='2024-07-26';
+  nodes.receiptInput.value='IOE1234567890';
+  nodes.receiptInput.oninput();
+  assert.equal(saved.size,1);
+  const event={preventDefault(){}};
+  nodes.pdForm.onsubmit(event); nodes.caseForm.onsubmit(event);
+  assert.equal(saved.size,3);
+  run('render(snapshot,false,snapshot)');
+  assert.equal(nodes.noticeText.hidden,false);
+  assert.match(nodes.sharePreview.textContent,/備存/);
+  assert.doesNotMatch(nodes.sharePreview.textContent,/IOE1234567890|2024-07-26/);
+  nodes.clearPd.onclick(); nodes.clearReceipt.onclick();
+  assert.equal(saved.size,1);
+  assert.equal(nodes.receiptInput.value,'');
+});
+
+test('Christmas expires at midnight in Taiwan and does not recur',()=>{
+  const {run,nodes}=harness();
+  run('seasonalTheme(new Date("2026-12-26T15:59:59Z"))');
+  assert.match(nodes.flight.src,/christmas/);
+  run('seasonalTheme(new Date("2026-12-26T16:00:00Z"))');
+  assert.match(nodes.flight.src,/flight/);
+  run('seasonalTheme(new Date("2027-12-25T02:00:00Z"))');
+  assert.equal(nodes.holiday.hidden,true);
+});
+
+test('no network never claims no change, static backup cannot outrank fresh cloud',async()=>{
+  const {run,nodes,ctx}=harness();
+  await run('getJSON=async()=>{throw Error()};refresh()');
+  assert.match(nodes.connectionStatus.textContent,/無法取得/);
+  ctx.cloud = structuredClone(snapshot);
+  ctx.cloud.checked_at = new Date().toISOString();
+  await run('getJSON=async url=>url.includes("api/status")?{ok:true,state:cloud,stale:false}:snapshot;refresh()');
+  assert.equal(nodes.noticeText.hidden,true);
+  await run('getJSON=async()=>{throw Error()};refresh()');
+  assert.equal(nodes.noticeText.hidden,false);
+  assert.equal(nodes.rawDate.textContent,ctx.cloud[field]);
+});

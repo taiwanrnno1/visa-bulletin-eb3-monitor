@@ -86,5 +86,50 @@ class WatchdogTests(unittest.TestCase):
             save.assert_not_called()
 
 
+class ReleaseDateTests(unittest.TestCase):
+    def snapshot(self, date, month):
+        return dict(official_verified=True, year=2027, month=month, checked_at=date,
+                    source_url=str(month), previous_bulletin_source_url=str(month-1),
+                    history=[dict(year=2027, month=m) for m in (month-1, month)])
+
+    def test_transition_in_eastern_time_and_revision(self):
+        previous = self.snapshot("2027-01-21T23:15:00Z", 1)
+        current = self.snapshot("2027-01-22T00:15:00Z", 2)
+        sync.record_releases(previous, current)
+        self.assertEqual(current['published_on'], '2027-01-21')
+        revised = self.snapshot("2027-01-24T14:15:00Z", 2)
+        sync.record_releases(current, revised)
+        self.assertEqual(current['published_on'], revised['published_on'])
+        march = self.snapshot("2027-02-20T14:15:00Z", 3)
+        sync.record_releases(revised, march)
+        self.assertEqual(march['history'][0]['published_on'], '2027-01-21')
+        self.assertNotIn('published_on', march)
+
+    def test_unknown_across_local_midnight_or_missing_proof(self):
+        current = self.snapshot("2027-01-22T05:15:00Z", 2)
+        for prev in ({}, self.snapshot("2027-01-22T04:15:00Z", 1),
+                     self.snapshot("2027-01-22T05:16:00Z", 1)):
+            sync.record_releases(prev, current)
+            self.assertNotIn('published_on', current)
+
+    def test_one_baseline_per_possible_release_day(self):
+        a = self.snapshot("2027-03-21T15:00:00Z", 3)
+        b = self.snapshot("2027-03-22T15:00:00Z", 3)
+        c = self.snapshot("2027-03-22T16:00:00Z", 3)
+        self.assertTrue(sync.record_releases(a,b))
+        self.assertFalse(sync.record_releases(b,c))
+        self.assertNotIn('published_on', c)
+
+
+class PublicFilesTests(unittest.TestCase):
+    def test_only_public_assets_are_servable(self):
+        from web_monitor import ROOT, public_static_file
+        for path in ("web/index.html", "assets/flight.webp", "manifest.json", "web/app.js"):
+            self.assertTrue(public_static_file(ROOT / path))
+        for path in ("worker/", ".git/config", "push_users.json", "vapid_keys.json",
+                     "worker/.monitor-admin.json", "web/../.env", "assets/private.txt"):
+            self.assertFalse(public_static_file(ROOT / path))
+
+
 if __name__ == '__main__':
     unittest.main()

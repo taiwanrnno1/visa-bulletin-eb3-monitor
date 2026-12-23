@@ -4,6 +4,7 @@ import json
 import os
 import time
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 import visa_bulletin_watch as watcher
@@ -65,6 +66,52 @@ def fresh_state(result):
             and 0 <= age_seconds(current.get('checked_at')) <= MAX_AGE_SECONDS)
 
 
+EASTERN = ZoneInfo("America/New_York")
+
+# Online publication dates, not the CA/VO dateline or PDF creation date.
+# Oct–Dec: https://visabulletintracker.com/when-is-the-next-visa-bulletin
+# Dec: https://immigrationvisaattorney.com/december-2026-visa-bulletin/
+# Jan: https://immigrationvisaattorney.com/january-2027-visa-bulletin/
+RELEASES = {(2026, 10): '2026-09-29', (2026, 11): '2026-10-22',
+            (2026, 12): '2026-11-27', (2027, 1): '2026-12-22'}
+
+
+def eastern_day(state):
+    stamp = state.get('checked_at')
+    if stamp and state.get('official_verified'):
+        try:
+            observed = datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+            if observed.tzinfo:
+                return observed.astimezone(EASTERN).date()
+        except (ValueError, AttributeError):
+            pass
+    return None
+
+
+def record_releases(previous, current):
+    """Return True if a dated observation of the still-current issue is due."""
+    today, before = eastern_day(current), eastern_day(previous)
+    key = (current.get('year'), current.get('month'))
+    if not today or not all(key):
+        return False
+    known = {(row['year'], row['month']): row['published_on']
+             for row in previous.get('history', []) if row.get('published_on')}
+    # Bracket an index change between two successful observations on the
+    # same Eastern day. Across midnight or gaps leave publication unknown.
+    if (before == today and previous.get('source_url')
+            and previous['source_url'] == current.get('previous_bulletin_source_url')
+            and datetime.fromisoformat(previous['checked_at'].replace('Z', '+00:00'))
+            < datetime.fromisoformat(current['checked_at'].replace('Z', '+00:00'))):
+        known.setdefault(key, today.isoformat())
+    known.update(RELEASES)
+    for item in [current, *current.get('history', [])]:
+        issue = (item.get('year'), item.get('month'))
+        if issue in known:
+            item['published_on'] = known[issue]
+    # Keep one baseline per candidate release day, without hourly commits.
+    return key == (today.year, today.month) and before != today
+
+
 def main():
     health = get_json('/api/health')
     if not health.get('monitor_enabled'):
@@ -96,7 +143,8 @@ def main():
         raise RuntimeError('No fresh, officially verified bulletin; cached state retained. ' + diagnosis(result))
     current = result['state']
     previous = watcher.load_state(watcher.STATE_PATH)
-    if meaningful_state_changed(previous, current):
+    baseline_due = record_releases(previous or {}, current)
+    if baseline_due or meaningful_state_changed(previous, current):
         watcher.save_state(watcher.STATE_PATH, current)
         print('Updated verified static backup:', current['bulletin'])
     else:

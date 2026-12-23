@@ -10,3 +10,6 @@ worker/.DS_Store
 .wrangler/
 worker/.wrangler/
 worker/.monitor-admin.json
+
+# Source artwork is kept locally. Only optimized web assets ship.
+/generated_images/

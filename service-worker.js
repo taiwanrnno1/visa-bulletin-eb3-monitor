@@ -21,6 +21,8 @@ self.addEventListener("push", (event) => {
     }
   }
 
+  // Keep the holiday greeting separate from the immigration alert.
+  if (payload.title === "🎄 黑咪快報｜聖誕快樂！") payload.tag = "heimi-christmas-2026";
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,

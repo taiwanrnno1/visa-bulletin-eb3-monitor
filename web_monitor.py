@@ -125,7 +125,31 @@ def notify_subscribers(notice: dict[str, object]) -> dict[str, object]:
     return {"sent": sent, "failed": failed, "errors": errors[:5]}
 
 
+def public_static_file(path: Path) -> bool:
+    # Accept only the public site. This directory also contains local credentials.
+    path = path.resolve()
+    return (path.parent == ROOT and path.name in {
+                "index.html", "manifest.json", "service-worker.js", "visa_bulletin_state.json"}
+            or path.parent == ROOT / "web" and path.name in {
+                "index.html", "app.js", "privacy.html", "styles.css"}
+            or path.parent == ROOT / "assets" and path.suffix.lower() in {".png", ".webp"})
+
+
 class MonitorHandler(SimpleHTTPRequestHandler):
+    def send_head(self):
+        path = Path(self.translate_path(self.path))
+        if path == ROOT / "web" and self.path.split("?")[0].endswith("/"):
+            path = path / "index.html"
+        if not public_static_file(path) or not path.is_file():
+            self.send_error(404)
+            return None
+        return super().send_head()
+
+    def legacy_api_enabled(self):
+        return (self.client_address[0] == "127.0.0.1"
+                and os.environ.get("ENABLE_LEGACY_LOCAL_API") == "1")
+
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
@@ -138,6 +162,9 @@ class MonitorHandler(SimpleHTTPRequestHandler):
         path = parsed.path
         if path == "/api/status":
             self.respond_status()
+            return
+        if path.startswith("/api/") and not self.legacy_api_enabled():
+            self.send_error(404)
             return
         if path == "/api/vapid-public-key":
             self.respond_json({"ok": True, "publicKey": get_vapid_keys()["publicKey"]})
@@ -158,6 +185,9 @@ class MonitorHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self) -> None:
+        if not self.legacy_api_enabled():
+            self.send_error(404)
+            return
         path = urlparse(self.path).path
         length = int(self.headers.get("Content-Length", "0"))
         try:
@@ -232,7 +262,8 @@ class MonitorHandler(SimpleHTTPRequestHandler):
 
 def main() -> None:
     port = int(os.environ.get("PORT", "8787"))
-    server = ThreadingHTTPServer(("0.0.0.0", port), MonitorHandler)
+    host = "0.0.0.0" if os.environ.get("RENDER") == "true" else "127.0.0.1"
+    server = ThreadingHTTPServer((host, port), MonitorHandler)
     print(f"Visa Bulletin web monitor running on port {port}")
     server.serve_forever()
 

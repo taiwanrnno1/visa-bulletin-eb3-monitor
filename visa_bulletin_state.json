@@ -168,6 +168,7 @@
       "bulletin": "Visa Bulletin For October 2026",
       "eb3_all_chargeability_final_action_date": "15MAY24",
       "month": 10,
+      "published_on": "2026-09-29",
       "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html",
       "verification": "official",
       "year": 2026
@@ -176,6 +177,7 @@
       "bulletin": "Visa Bulletin For November 2026",
       "eb3_all_chargeability_final_action_date": "15JUN24",
       "month": 11,
+      "published_on": "2026-10-22",
       "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-november-2026.html",
       "verification": "official",
       "year": 2026
@@ -184,6 +186,7 @@
       "bulletin": "Visa Bulletin For December 2026",
       "eb3_all_chargeability_final_action_date": "15JUN24",
       "month": 12,
+      "published_on": "2026-11-27",
       "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html",
       "verification": "official",
       "year": 2026
@@ -192,6 +195,7 @@
       "bulletin": "Visa Bulletin For January 2027",
       "eb3_all_chargeability_final_action_date": "15AUG24",
       "month": 1,
+      "published_on": "2026-12-22",
       "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-january-2027.html",
       "verification": "official",
       "year": 2027
@@ -208,6 +212,7 @@
   "previous_bulletin": "Visa Bulletin For December 2026",
   "previous_bulletin_eb3_all_chargeability_final_action_date": "15JUN24",
   "previous_bulletin_source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html",
+  "published_on": "2026-12-22",
   "source_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-january-2027.html",
   "verification_sources": [
     "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html",

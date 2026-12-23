@@ -1,0 +1,58 @@
+name: Heimi Christmas 2026
+on:
+  schedule:
+    # Start shortly before 09:00 Taipei (UTC+8) to allow for runner queues.
+    - cron: '53 0 25 12 *'
+permissions:
+  contents: read
+concurrency:
+  group: christmas-2026
+  cancel-in-progress: false
+jobs:
+  greeting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.run_attempt == 1
+    steps:
+      - name: Wait until Christmas morning in Taiwan
+        id: window
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, os, time
+          target = dt.datetime(2026, 12, 25, 1, tzinfo=dt.timezone.utc).timestamp()
+          delay = target - time.time()
+          if -3600 < delay <= 600:
+              time.sleep(max(delay, 0))
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                  print('ready=yes', file=output)
+          PY
+      - name: One Christmas greeting to browser subscribers
+        if: steps.window.outputs.ready == 'yes'
+        env:
+          BROADCAST_SECRET: ${{ secrets.WORKER_BROADCAST_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os, urllib.request
+          now = dt.datetime.now(dt.timezone.utc)
+          if (now.year,now.month,now.day,now.hour) != (2026,12,25,1):
+              raise SystemExit('Outside the delivery window')
+          secret = os.environ['BROADCAST_SECRET'].strip()
+          if not secret:
+              raise SystemExit('Broadcast secret unavailable')
+          payload = {'notice': {
+              'title': '🎄 黑咪快報｜聖誕快樂！',
+              'message': '給在台灣等排期的你：這一年辛苦了。等消息的日子裡，你也一步步走了好遠。今天先好好過節，想吃的吃、想抱的人抱一下。願下一封好消息，早點輪到你。🐾',
+              'current': {}
+          }}
+          request = urllib.request.Request(
+              'https://visa-bulletin-eb3-push.t6213982-32d.workers.dev/api/broadcast',
+              data=json.dumps(payload).encode(),
+              headers={'Content-Type':'application/json', 'Authorization':'Bearer '+secret})
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          with urllib.request.build_opener(NoRedirect()).open(request,timeout=90) as r:
+              result = json.load(r)
+          print('Sent:',result.get('sent'),'Failed:',result.get('failed'))
+          if not result.get('ok') or not result.get('sent') or result.get('failed'):
+              raise SystemExit('Review delivery; do not automatically resend')
+          PY
