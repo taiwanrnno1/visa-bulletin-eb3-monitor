@@ -10,91 +10,193 @@
   <link rel="manifest" href="../manifest.json">
   <link rel="apple-touch-icon" href="../assets/heimi-apple-touch-icon.png">
   <link rel="icon" href="../assets/heimi-app-icon-192.png">
-  <meta name="theme-color" content="#f3f7fc">
+  <meta name="theme-color" content="#2f8fa7">
   <meta name="apple-mobile-web-app-title" content="黑咪快報">
-  <link rel="stylesheet" href="styles.css?v=20261223b">
-  <script defer src="app.js?v=20261223c"></script>
+  <link rel="stylesheet" href="styles.css?v=20261227classic">
+  <script defer src="app.js?v=20261227classic"></script>
 </head>
 <body>
-  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></symbol>
-    <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></symbol>
-    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.5 1-2 1.3-2 2.7m0 3h.01"/></symbol>
-    <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></symbol>
-    <symbol id="plot" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-5 4 2 6-7"/></symbol>
-    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
-    <symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h4"/></symbol>
-    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></symbol>
-  </svg>
-  <header>
-    <div class="shell bar">
-      <h1><img src="../assets/brand.webp" width="48" height="48" alt="">黑咪快報<small>EB-3 台灣排期</small></h1>
-      <nav aria-label="網站工具">
-        <button id="openGuide" aria-label="使用說明" title="使用說明"><svg><use href="#help"/></svg><span>使用說明</span></button>
-        <button id="shareSite" aria-label="分享網站" title="分享網站"><svg><use href="#share"/></svg><span>分享網站</span></button>
-        <button class="primary" id="enableNotifications"><svg><use href="#bell"/></svg><span>開啟通知</span></button>
-      </nav>
+    <div class="fireworks" id="fireworks" aria-hidden="true"></div>
+    <div class="background-decor" aria-hidden="true">
+      <span class="bubble bubble-one"></span>
+      <span class="bubble bubble-two"></span>
+      <span class="bubble bubble-three"></span>
+      <span class="medical-cross cross-one"></span>
+      <span class="medical-cross cross-two"></span>
     </div>
-  </header>
-  <main class="shell">
-    <noscript>請開啟 JavaScript 以查看排期，或直接前往下方的國務院公告。</noscript>
-    <section class="ticket" aria-label="排期摘要">
-      <div class="sky">
-        <svg class="route" aria-hidden="true" viewBox="0 0 600 260" fill="none">
-          <path d="M10 222C92 135 192 233 189 144C187 87 113 126 170 159S357 161 595 12" stroke="#70a6d7" stroke-width="2.4" stroke-dasharray="6 8" stroke-linecap="round"/>
-          <circle cx="10" cy="222" r="6" fill="#fff" stroke="#6597ca" stroke-width="3"/>
-          <path fill="#fff" d="M12 57q-12-25 19-28c11-37 66-30 70 5q29-4 33 23zM460 219q-2-25 23-26c5-24 35-27 49-10 37-45 78-5 78 36z"/>
-        </svg>
-        <img class="flight" id="flight" width="690" height="649" fetchpriority="high" alt="">
-        <p id="holiday" hidden lang="en">✦　Merry Christmas　✦</p>
-        <div class="issue"><strong id="bulletinValue">正在取得排期</strong><span id="releaseDate"></span></div>
-        <h2>EB-3 台灣表 A 截止日 <small lang="en">Final Action Date</small></h2>
-        <div class="value"><a id="dateValue" target="_blank" rel="noreferrer">—</a><span id="rawDate"></span></div>
-        <div class="change"><strong id="movementValue">比對上期中</strong><span id="encouragement"></span></div>
-      </div>
-      <div class="prior">
-        <a id="previousSourceLink" target="_blank" rel="noreferrer" hidden></a>
-        <a id="sourceLink" href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">國務院原文 ↗</a>
-      </div>
-    </section>
-    <div class="monitor">
-      <div role="status"><strong id="connectionStatus">核對中</strong><span id="checkedAt"></span></div>
-      <button id="checkNow"><svg><use href="#refresh"/></svg>重新整理</button>
-    </div>
-    <p id="noticeText" role="status" hidden></p>
-    <div class="grid">
-      <section class="panel pd">
-        <div class="heading"><h2><svg><use href="#cal"/></svg>我的優先日</h2><button class="clear" id="clearPd" hidden>清除 PD</button></div>
-        <form id="pdForm">
-          <label for="pdInput">Priority Date（PD）</label>
-          <div class="row">
-            <div class="date-input">
-              <input id="pdInput" placeholder="2024-08-01 或 01AUG24" autocomplete="off" maxlength="10" spellcheck="false">
-              <span class="picker"><svg><use href="#cal"/></svg><input id="pdDatePicker" type="date" aria-label="用日曆選擇優先日"></span>
+    <main class="shell">
+      <section class="topbar">
+        <div class="brand-lockup">
+          <div>
+          <div class="title-row">
+            <div class="hemi-landing" aria-hidden="true">
+              <img id="flight" class="nurse-badge" src="../assets/hemi-plane-main.png" alt="" />
             </div>
-            <button class="primary" type="submit">儲存 PD</button>
+            <h1 class="brand-title">
+              <img src="../assets/news-title.png" alt="Visa Bulletin EB-3 台灣排期 黑咪快報" />
+            </h1>
+            <div class="brand-bottom-row">
+              <p class="byline">
+                <span>
+                  <span id="holiday" hidden>🎄 Merry Christmas </span>by 美國RN Louis 桑 聯合
+                  <a href="https://www.instagram.com/im_np_hello/" target="_blank" rel="noreferrer">阿酸學姊</a>
+                </span>
+                <span>歡迎追蹤學姊IG關注 美加RN大小事 攏底加！</span>
+              </p>
+              <div class="top-actions" aria-label="通知操作">
+                <div class="top-action-buttons">
+                  <button id="enableNotifications" type="button">📣 <span>開啟通知</span></button>
+                  <button id="openGuide" class="secondary-action" type="button">🐾 詳細使用說明</button>
+                  <button id="shareSite" class="secondary-action" type="button">🔗 分享 / 複製網址</button>
+                </div>
+                <p class="ios-note">
+                  <span>🐾 iPhone 用戶請先詳閱說明</span>
+                  <span>將網頁加入主畫面方可開啟通知。</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="disclaimer-ticker" aria-label="免責聲明">
+        <div class="ticker-track">
+          <span>🐾 黑咪快報僅整理官方公開資訊，非法律意見。</span>
+          <span>📣 Visa Bulletin 與 USCIS 案件狀態請以官方網站為準。</span>
+          <span>🔒 Receipt Number 只儲存在你的瀏覽器本機，不會送到黑咪快報後台。</span>
+          <span>🐱 重要移民決定請諮詢合格移民律師或官方單位。</span>
+        </div>
+      </section>
+
+      <noscript>請開啟 JavaScript 以查看排期。</noscript>
+      <p id="noticeText" role="status" hidden></p>
+      <section class="snapshot">
+        <div class="metric primary">
+          <div class="metric-label-row">
+            <span class="label">📅 EB-3 表 A 截止日</span>
+            <a id="sourceLink" href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">國務院官方公告 ↗</a>
+          </div>
+          <div class="date-bulletin-row">
+            <a class="date-link" id="rawDate" href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">--</a>
+            <span class="bulletin-name" id="bulletinValue">正在取得排期</span>
+          </div>
+          <div class="subvalue"><span id="dateValue"></span>　<span id="releaseDate"></span>
+          </div>
+        </div>
+        <div class="metric movement">
+          <span class="label">📣 相較上個月</span>
+          <strong id="movementValue">--</strong>
+          <a class="mini-link" id="previousSourceLink" hidden target="_blank" rel="noreferrer">比較基準：--</a>
+        </div>
+      </section>
+
+      <section class="message-panel" id="messagePanel">
+        <div>
+          <p class="message-kicker" id="messageKicker">排期狀態</p>
+          <h2 id="encouragementTitle">正在核對排期喵～</h2>
+          <p id="encouragement">黑咪陪你一起等消息。</p>
+        </div>
+        <div class="pulse-card" aria-hidden="true">
+          <div class="ecg-window">
+            <svg class="ecg-strip nsr-strip" viewBox="0 0 360 120" role="img">
+              <path d="M0 70 C6 67 10 67 14 70 H24 L28 82 L33 28 L38 88 L44 70 C50 70 55 66 62 63 C72 58 82 61 90 69 C97 75 106 70 114 70 H136 C142 67 146 67 150 70 H160 L164 82 L169 28 L174 88 L180 70 C186 70 191 66 198 63 C208 58 218 61 226 69 C233 75 242 70 250 70 H272 C278 67 282 67 286 70 H296 L300 82 L305 28 L310 88 L316 70 C322 70 327 66 334 63 C344 58 354 61 360 68" />
+            </svg>
+            <svg class="ecg-strip st-strip" viewBox="0 0 360 120" role="img">
+              <path d="M0 70 C4 67 7 67 10 70 H16 L19 82 L23 24 L27 86 L31 70 C35 70 38 66 43 63 C49 59 55 61 60 68 C64 72 69 70 75 70 C79 67 82 67 85 70 H91 L94 82 L98 24 L102 86 L106 70 C110 70 113 66 118 63 C124 59 130 61 135 68 C139 72 144 70 150 70 C154 67 157 67 160 70 H166 L169 82 L173 24 L177 86 L181 70 C185 70 188 66 193 63 C199 59 205 61 210 68 C214 72 219 70 225 70 C229 67 232 67 235 70 H241 L244 82 L248 24 L252 86 L256 70 C260 70 263 66 268 63 C274 59 280 61 285 68 C289 72 294 70 300 70 C304 67 307 67 310 70 H316 L319 82 L323 24 L327 86 L331 70 C335 70 338 66 343 63 C349 59 355 61 360 68" />
+            </svg>
+            <svg class="ecg-strip brady-strip" viewBox="0 0 360 120" role="img">
+              <path d="M0 70 H44 C50 70 54 67 59 64 C68 59 77 62 85 70 H104 L108 82 L114 28 L120 88 L126 70 H214 C220 70 224 67 229 64 C238 59 247 62 255 70 H274 L278 82 L284 28 L290 88 L296 70 H360" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="pd-panel" aria-label="Priority Date 計算">
+        <div>
+          <p class="section-chip">🐾 Priority Date 小筆記</p>
+          <h2>我的 PD</h2>
+          <p>輸入 Priority Date，對照最新的表 A 截止日。</p>
+        </div>
+        <form class="pd-form" id="pdForm">
+          <div class="form-tools"><label for="pdInput">Priority Date</label><button type="button" id="clearPd" class="small-clear" hidden>清除 PD</button></div>
+          <div class="pd-row">
+            <div class="pd-input-combo">
+              <input id="pdInput" maxlength="10" placeholder="例如 01AUG24 或 2024-08-01" autocomplete="off" />
+              <span class="calendar-trigger" aria-hidden="true">📅</span>
+              <input id="pdDatePicker" class="date-picker" type="date" aria-label="用日曆選擇 Priority Date" />
+            </div>
+            <button id="savePd" type="submit">🐾 儲存 PD</button>
           </div>
         </form>
-        <div class="result" role="status">
-          <strong id="progressBadge">輸入 PD 即可比對截止日</strong>
-          <p id="progressText">只有按下儲存，才會記在這台裝置。</p>
-        </div>
-        <p class="note">日期差距無法預測等待時間。送件請查官方指引。</p>
       </section>
-      <section class="panel trend" aria-label="排期歷史">
-        <div class="heading">
-          <h2><svg><use href="#plot"/></svg>排期走勢</h2>
+
+
+
+      <section class="tool-grid" aria-label="黑咪實用小工具">
+        <article class="progress-card">
+          <div class="tool-head">
+            <p class="section-chip">🐾 我的 PD 狀態</p>
+            <span id="progressBadge" role="status">尚未輸入 PD</span>
+          </div>
+          <h2>本月截止日與我的 PD</h2>
+          <div class="progress-stats">
+            <span id="waitedDays">PD 距今：--</span>
+            <span id="gapDays">與截止日相差：--</span>
+          </div>
+          <p id="progressText">輸入 PD 後，顯示它與本月表 A 截止日的差距；這不是等待時間預測。</p>
+        </article>
+
+        <article class="share-card" id="shareCard">
+          <div class="tool-head">
+            <p class="section-chip">📣 本月懶人包</p>
+            <button id="copyShareCard" disabled class="secondary-action compact-button" type="button">🐱 複製分享文</button>
+          </div>
+          <h2>黑咪快報分享卡</h2>
+          <div class="share-preview" id="sharePreview">正在取得排期資料…</div>
+          <p id="shareStatus">可直接複製到 LINE、IG 或社群喵～</p>
+        </article>
+      </section>
+
+      <section class="case-panel" aria-label="I-140 進度查詢">
+        <div>
+          <p class="section-chip">🐾 I-140 Case 小筆記</p>
+          <div class="case-heading-row">
+            <h2>I-140 進度查詢</h2>
+            <a class="official-link" href="https://www.uscis.gov/casestatus" target="_blank" rel="noreferrer">🐱 開啟 USCIS 官方查詢 ↗</a>
+          </div>
+        </div>
+        <form class="case-form" id="caseForm">
+          <div class="form-tools"><label for="receiptInput">Receipt Number 選填</label>
+            <button class="small-clear" id="copyReceipt" type="button">複製號碼</button>
+            <button class="small-clear" id="clearReceipt" type="button" hidden>清除</button></div>
+          <div class="case-row">
+            <input id="receiptInput" maxlength="20" placeholder="例如 EAC1234567890" autocomplete="off" />
+            <button id="saveReceipt" type="submit">🐾 儲存</button>
+          </div>
+          <p class="privacy-note" id="caseNote">可複製號碼後自行貼到 USCIS，查詢連結不會帶入號碼。</p>
+        </form>
+      </section>
+
+      <details class="history-panel history-collapsible" aria-label="排期歷史圖表">
+        <summary class="history-toggle">
+          <span>
+            <span class="section-chip">📈 排期歷史圖表</span>
+            <strong>EB-3 表 A 台灣排期近兩年走勢</strong>
+          </span>
+          <em id="historySummary">點開查看各期公告</em>
+        </summary>
+        <div class="history-body">
           <div class="ranges" role="group" aria-label="顯示期數">
             <button aria-pressed="false" data-range="6">6 個月</button>
             <button aria-pressed="true" data-range="12">1 年</button>
             <button aria-pressed="false" data-range="24">2 年</button>
           </div>
-        </div>
         <div class="chart-info">
           <a id="historyPoint" target="_blank" rel="noreferrer"></a>
           <span id="pointMove"></span>
         </div>
-        <div class="chart">
+        <div class="chart chart-wrap">
           <svg id="historyChart" aria-hidden="true" preserveAspectRatio="none"></svg>
           <input type="range" id="historySlider" min="0" max="0" value="0" aria-label="選擇排期月份">
         </div>
@@ -103,41 +205,54 @@
         <details><summary>查看各期公告日與截止日</summary>
           <div class="table-wrap"><table><thead><tr><th>適用月份</th><th>公告日（美東）</th><th>表 A</th></tr></thead><tbody id="historyRows"></tbody></table></div>
         </details>
-      </section>
-      <section class="panel">
-        <div class="heading"><h2><svg><use href="#doc"/></svg>I-140 案件查詢</h2><button class="clear" id="clearReceipt" hidden>清除號碼</button></div>
-        <form id="caseForm">
-          <label for="receiptInput">Receipt Number（選填）</label>
-          <div class="row">
-            <input id="receiptInput" placeholder="例如 EAC1234567890" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">
-            <button class="secondary" type="submit">儲存號碼</button>
+          <div class="history-footer">
+            <div class="history-legend">
+              <span><i class="legend-dot advance"></i>前進</span>
+              <span><i class="legend-dot pause"></i>停滯</span>
+              <span><i class="legend-dot retro"></i>倒退</span>
+            </div>
+            <a id="historySourceLink" class="secondary-action compact-button" href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">📋 官方歷史資料</a>
           </div>
-        </form>
-        <p class="note" id="caseNote" role="status">可複製號碼後自行貼到 USCIS。查詢連結不會帶入號碼。</p>
-        <div class="actions"><button id="copyReceipt">複製號碼</button><a class="link" href="https://www.uscis.gov/casestatus" target="_blank" rel="noreferrer">開啟 USCIS 查詢 ↗</a></div>
-      </section>
-      <section class="panel share-panel">
-        <div class="heading"><h2><svg><use href="#share"/></svg>排期分享卡</h2>
-          <button class="secondary" id="copyShareCard" disabled><svg><use href="#copy"/></svg>複製分享文</button>
         </div>
-        <p id="sharePreview">正在取得排期資料…</p>
-        <p class="note" id="shareStatus" role="status">分享文只含公開資訊，不含你的 PD 或收據號碼。</p>
+      </details>
+
+      <section class="feed" aria-label="最新訊息">
+        <div class="feed-head">
+          <h2>📣 最新訊息</h2>
+          <span id="pollLabel">黑咪每 10 分鐘自動巡邏一次 🐾</span>
+        </div>
+        <div class="feed-status" role="status">
+          <strong id="connectionStatus">核對中</strong><span id="checkedAt"></span>
+          <button id="checkNow" type="button" class="secondary-action compact-button">重新整理</button>
+        </div>
       </section>
-    </div>
-    <aside>黑咪快報整理美國國務院公開資料，僅供參考。排期與案件進度請以官方公告和個案通知為準。<a href="privacy.html">隱私權、免責聲明與使用條款</a></aside>
-    <footer>黑咪快報 · 美國 RN Louis 桑 × <a target="_blank" rel="noreferrer" href="https://www.instagram.com/im_np_hello/">阿酸學姊 ↗</a>　分享美加護理生活</footer>
-  </main>
-  <dialog id="guideModal" aria-labelledby="guideTitle">
-    <form method="dialog"><button aria-label="關閉" autofocus>×</button></form>
+
+      <footer class="site-footer">
+        <span>🐾 黑咪快報僅整理官方公開資訊，非法律意見。</span>
+        <a href="privacy.html">隱私權政策 / 免責聲明 / 使用條款</a>
+      </footer>
+    </main>
+
+  <dialog class="guide-dialog" id="guideModal" aria-labelledby="guideTitle">
+    <form method="dialog"><button class="guide-close" aria-label="關閉" autofocus>×</button></form>
     <h2 id="guideTitle">如何使用黑咪快報</h2>
     <h3>看懂排期</h3>
-    <p>標題是這期排期的適用月份，括號內是美東公告日。最新一期可能要到下個月才生效。核對時間是系統上次查到資料的時間。</p>
+    <p>標題是這期排期的適用月份，公告日依美東日期顯示。最新一期可能要到下個月才生效。核對時間是系統上次查到資料的時間。</p>
     <p>請比對國務院就業移民表 A 的 3rd 列與 All Chargeability Areas Except Those Listed 欄。PD 必須早於表中日期，同一天仍未早於截止日。C 表示無日期限制，U 表示無可用名額。</p>
     <h3>開啟與關閉通知</h3>
     <p>iPhone 請先用 Safari 點「分享」→「加入主畫面」，再從主畫面開啟網站。Android 與電腦可用支援推播的瀏覽器。</p>
     <p>按「開啟通知」並允許後，本站會將瀏覽器提供的推播訂閱資料存到 Cloudflare，用於排期變動、監測異常提醒與偶爾的節慶問候。系統每 10 分鐘檢查一次，訊息可能延遲或漏送。</p>
     <p>按「取消通知」可停止此瀏覽器的訂閱，也能在系統的網站權限中關閉通知。</p>
     <a href="privacy.html">閱讀隱私權政策及免責聲明 →</a>
+  </dialog>
+  <dialog class="guide-dialog pd-dialog" id="pdModal" aria-labelledby="pdModalTitle">
+    <form method="dialog"><button class="guide-close" aria-label="關閉 PD 提醒" autofocus>×</button></form>
+    <p class="section-chip">🐾 PD 小提醒</p>
+        <div class="pd-modal-heading">
+          <h2 id="pdModalTitle">黑咪幫你算好了 喵～</h2>
+          <img src="../assets/heimi-accountant-modal.png" alt="" />
+        </div>
+        <p class="pd-modal-text" id="pdModalText"></p>
   </dialog>
   <div id="feedback" role="status" hidden></div>
 </body>

@@ -116,6 +116,56 @@ function validSnapshot(data) {
     data.history.at(-2)?.[FIELD] === data.previous_bulletin_eb3_all_chargeability_final_action_date;
 }
 
+function encouragementFor(movement) {
+  const kind = movement?.kind || "same";
+  if (kind === "advanced") {
+    return {
+      tone: "advanced",
+      kicker: "🚀 排期前進",
+      title: "恭喜！又往前一步喵～",
+      text: "恭喜又往前一步，離目標越來越近了。黑咪陪你一起加油！",
+    };
+  }
+  if (kind === "retrogressed") {
+    return {
+      tone: "retrogressed",
+      kicker: "⬅️ 排期倒退",
+      title: "先深呼吸，我們還在隊伍裡喵",
+      text: "排期倒退真的很讓人沮喪，至少我們還在隊伍裡。黑咪陪你再撐一下，等下個好消息。",
+    };
+  }
+  return {
+    tone: "same",
+    kicker: "⏸️ 排期不變",
+    title: "排期維持住了！",
+    text: "沒有前進也沒有倒退，黑咪先按住希望，陪你等下個月喵～",
+  };
+}
+
+function launchFireworks() {
+  if (!window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const fireworks = $("fireworks");
+  fireworks.replaceChildren();
+  fireworks.classList.add("active");
+  const colors = ["#ffcf33", "#ff6b6b", "#38bdf8", "#22c55e", "#a855f7"];
+
+  for (let i = 0; i < 34; i += 1) {
+    const spark = document.createElement("span");
+    spark.style.left = `${15 + Math.random() * 70}%`;
+    spark.style.top = `${12 + Math.random() * 34}%`;
+    spark.style.setProperty("--x", `${(Math.random() - 0.5) * 280}px`);
+    spark.style.setProperty("--y", `${80 + Math.random() * 220}px`);
+    spark.style.background = colors[i % colors.length];
+    spark.style.animationDelay = `${Math.random() * 0.35}s`;
+    fireworks.appendChild(spark);
+  }
+
+  window.setTimeout(() => {
+    fireworks.classList.remove("active");
+    fireworks.replaceChildren();
+  }, 2600);
+}
+
 function render(snapshot, live, backup) {
   // The hourly backup owns publication metadata. Match each issue by official URL.
   const dates = new Map((backup?.history || []).map(row => [row.source_url, row.published_on]));
@@ -127,6 +177,7 @@ function render(snapshot, live, backup) {
   const checked = new Date(snapshot.checked_at);
   if (state.current && (state.checked > checked ||
       state.current.year * 12 + state.current.month > current.year * 12 + current.month)) return;
+  const changed = current.source_url !== state.current?.source_url || current[FIELD] !== state.current?.[FIELD];
   state.checked = checked;
   state.live = live && Date.now() - checked <= 3 * POLL && checked - Date.now() < 60000;
   state.current = current;
@@ -135,16 +186,18 @@ function render(snapshot, live, backup) {
   $("releaseDate").textContent = publication(current);
   $("dateValue").textContent = valueLabel(current[FIELD]);
   $("rawDate").textContent = current[FIELD];
-  $("dateValue").href = $("sourceLink").href = current.source_url;
+  $("rawDate").href = $("sourceLink").href = current.source_url;
   const change = movement(prior[FIELD], current[FIELD]);
   const kind = snapshot.movement_from_previous_bulletin?.kind;
   document.body.dataset.kind = kind || "";
   $("movementValue").textContent = ({ advanced:"↗ ",retrogressed:"↘ " }[kind] || "") + change;
-  $("encouragement").textContent = ({
-    advanced:"又往前一步了！黑咪陪你繼續追蹤。",
-    same:"這期先停一站，黑咪陪你等下一期。",
-    retrogressed:"這期往後退了，黑咪陪你一起留意變化。"
-  })[kind] || "";
+  const mood = encouragementFor(snapshot.movement_from_previous_bulletin);
+  const known = ["advanced","same","retrogressed"].includes(kind);
+  document.body.dataset.mood = known ? mood.tone : "";
+  $("messageKicker").textContent = known ? mood.kicker : "排期狀態";
+  $("encouragementTitle").textContent = known ? mood.title : change;
+  $("encouragement").textContent = known ? mood.text : "請查閱國務院原文，確認本期名額狀態。";
+  if (kind === "advanced" && changed && state.live) launchFireworks();
   const priorLink = $("previousSourceLink");
   priorLink.hidden = false;
   priorLink.href = prior.source_url;
@@ -167,7 +220,7 @@ function showFreshness() {
   $("connectionStatus").textContent = state.live ? "已核對國務院資料" : "備存資料";
   $("connectionStatus").dataset.live = String(state.live);
   $("noticeText").hidden = state.live;
-  $("noticeText").textContent = state.live ? "" : "暫時無法確認最新排期，以下比對使用上次核對的資料。請查閱國務院原文。";
+  $("noticeText").textContent = state.live ? "" : "暫時無法確認最新排期，目前比對使用上次核對的資料。請查閱國務院原文。";
   $("sharePreview").textContent = [
     state.festive ? "🎄 黑咪快報｜Merry Christmas! 🐈‍⬛" : "🐈‍⬛ 黑咪快報｜排期更新",
     ...(state.live ? [] : ["⚠️ 備存資料，請核對原文"]),
@@ -227,6 +280,8 @@ async function refresh() {
       $("connectionStatus").textContent = "無法取得資料";
       $("bulletinValue").textContent = "排期暫時無法載入";
       $("movementValue").textContent = "請查閱國務院原文";
+      $("encouragementTitle").textContent = "暫時無法核對排期";
+      $("encouragement").textContent = "請稍後再試，或點上方國務院官方公告。";
       $("sharePreview").textContent = "目前無法產生分享文。";
     } else showFreshness();
   } finally { state.loading = $("checkNow").disabled = false; }
@@ -263,6 +318,8 @@ function renderPd() {
   const today = getTodayUtc();
   const current = state.current;
   const cutoff = parseVisaDate(current?.[FIELD]);
+  $("waitedDays").textContent = "PD 距今：" + (pd && pd <= today ? daysBetween(pd,today)+" 天" : "--");
+  $("gapDays").textContent = "與截止日相差：" + (pd && pd <= today && cutoff ? Math.abs(daysBetween(pd,cutoff))+" 天" : "--");
   $("clearPd").hidden = !input && !read(PD);
   $("pdDatePicker").value = pd ? toIsoDate(pd) : "";
   function display(title, text, tone="") {
@@ -352,7 +409,7 @@ function seasonalTheme(now = new Date()) {
   if (state.festive === active) return;
   state.festive = active;
   document.documentElement.classList.toggle("christmas",active);
-  $("flight").src = active ? "../assets/christmas.webp" : "../assets/flight.webp";
+  $("flight").src = active ? "../assets/christmas.webp" : "../assets/hemi-plane-main.png";
   $("holiday").hidden = !active;
   if (state.current) { renderHistory(); showFreshness(); }
 }
@@ -452,8 +509,11 @@ function start() {
       feedback("請先輸入有效的優先日。");
       return;
     }
-    save(PD,toIsoDate(pd));
+    if (!save(PD,toIsoDate(pd))) return;
     renderPd();
+    $("pdModalText").textContent = (state.current && !state.live ? "備存資料｜" : "") +
+      $("progressBadge").textContent + "。" + $("progressText").textContent;
+    $("pdModal").showModal?.();
   };
   $("clearPd").onclick = () => {
     if (save(PD,"")) {

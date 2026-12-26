@@ -72,7 +72,14 @@ test('history selection, stale warning, PD edges, local opt-in, clear and public
   nodes.receiptInput.oninput();
   assert.equal(saved.size,1);
   const event={preventDefault(){}};
+  let modalOpened = false;
+  nodes.pdModal.showModal = () => { modalOpened = true; };
   nodes.pdForm.onsubmit(event); nodes.caseForm.onsubmit(event);
+  assert.ok(modalOpened);
+  assert.match(nodes.pdModalText.textContent,/早於截止日 20 天/);
+  assert.match(nodes.gapDays.textContent,/20 天/);
+  assert.match(html,/assets\/news-title\.png/);
+  assert.match(html,/class="ecg-window"/);
   assert.equal(saved.size,3);
   run('render(snapshot,false,snapshot)');
   assert.equal(nodes.noticeText.hidden,false);
@@ -88,7 +95,7 @@ test('Christmas expires at midnight in Taiwan and does not recur',()=>{
   run('seasonalTheme(new Date("2026-12-26T15:59:59Z"))');
   assert.match(nodes.flight.src,/christmas/);
   run('seasonalTheme(new Date("2026-12-26T16:00:00Z"))');
-  assert.match(nodes.flight.src,/flight/);
+  assert.equal(nodes.flight.src,"../assets/hemi-plane-main.png");
   run('seasonalTheme(new Date("2027-12-25T02:00:00Z"))');
   assert.equal(nodes.holiday.hidden,true);
 });
