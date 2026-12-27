@@ -12,16 +12,17 @@ const field = 'eb3_all_chargeability_final_action_date';
 function harness() {
   const node = () => ({
     dataset:{}, parentElement:{dataset:{}}, value:'', textContent:'', children:[],
-    setAttribute(k,v){this[k]=v;}, querySelector(){return this;},
+    getAttribute(k){return this[k];}, setAttribute(k,v){this[k]=v;}, querySelector(){return this;},
     append(child){this.children.push(child);}, replaceChildren(...children){this.children=children;},
     insertRow(){const row=node();this.append(row);return row;}, insertCell(){return node();}
   });
   const nodes = Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],node()]));
+  nodes.flight.src = html.match(/id="flight"[^>]*src="([^"]+)"/)[1];
   const saved = new Map();
   const ctx = vm.createContext({
     document:{getElementById:id=>nodes[id],createElement:node,createElementNS:node,
       body:node(),documentElement:{classList:{toggle(){}}},querySelectorAll:()=>[],addEventListener(){}},
-    window:{setInterval(){}},navigator:{},setTimeout:()=>1,clearTimeout(){},
+    window:{setInterval(){},addEventListener(){}},navigator:{},setTimeout:()=>1,clearTimeout(){},
     localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)},
     snapshot:structuredClone(snapshot)
   });
@@ -97,7 +98,90 @@ test('Christmas expires at midnight in Taiwan and does not recur',()=>{
   run('seasonalTheme(new Date("2026-12-26T16:00:00Z"))');
   assert.equal(nodes.flight.src,"../assets/hemi-plane-main.png");
   run('seasonalTheme(new Date("2027-12-25T02:00:00Z"))');
-  assert.equal(nodes.holiday.hidden,true);
+  assert.equal(run("state.theme"),null);
+});
+
+
+test('the classic homepage retains the original artwork, sections and PD dialog',()=>{
+  const anchors=['assets/hemi-plane-main.png','assets/news-title.png','class="snapshot"',
+    'class="ecg-window"','id="pdForm"','id="shareCard"','id="caseForm"',
+    'id="historyChart"','id="pdModal"','assets/heimi-accountant-modal.png'];
+  let position=-1;
+  for (const anchor of anchors) {
+    assert.ok(html.indexOf(anchor)>position,anchor);
+    position=html.indexOf(anchor);
+  }
+});
+
+test('each approved season only swaps classic artwork and decoration, then fully restores',()=>{
+  const {run,nodes,ctx,saved}=harness();
+  const windows=run('seasons').slice().sort((a,b)=>a.start-b.start);
+  let lastEnd=-Infinity;
+  run('seasonalTheme(new Date(0));render(snapshot,false,snapshot)');
+  const classic=nodes.sharePreview.textContent;
+  const plane=nodes.flight;
+  const date=nodes.rawDate.textContent;
+  assert.equal(plane.src,'../assets/hemi-plane-main.png');
+  nodes.pdInput.value='2024-08-01';
+  nodes.receiptInput.value='IOE1234567890';
+  nodes.historySlider.value='0';
+  nodes.historySlider.oninput();
+  const selected=nodes.historyPoint.textContent;
+  for (const s of windows) {
+    assert.ok(Number.isFinite(s.start) && Number.isFinite(s.end) && lastEnd<=s.start && s.start<s.end);
+    lastEnd=s.end;
+    ctx.s=s;
+    run('seasonalTheme(new Date(s.start))');
+    assert.equal(run('state.theme === s'),true);
+    assert.equal(plane.src,s.flight || '../assets/hemi-plane-main.png');
+    if (s.wish) assert.ok(nodes.sharePreview.textContent.includes(s.wish));
+    if (s.flight) {
+      assert.match(s.flight,/^\.\.\/assets\/[\w.-]+\.(webp|png)$/);
+      assert.ok(readFileSync(new URL('../../web/'+s.flight,import.meta.url)).length>0);
+    }
+    run('seasonalTheme(new Date(s.end-1))');
+    assert.equal(run('state.theme === s'),true);
+    run('seasonalTheme(new Date(s.end))');
+    assert.equal(run('state.theme === s'),false);
+    if (windows.some(next=>next.start===s.end)) run('seasonalTheme(new Date(0))');
+    assert.equal(plane.src,'../assets/hemi-plane-main.png');
+    assert.equal(nodes.sharePreview.textContent,classic);
+    assert.equal(nodes.historyPoint.textContent,selected);
+    assert.equal(nodes.rawDate.textContent,date);
+    assert.equal(nodes.pdInput.value,'2024-08-01');
+    assert.equal(nodes.receiptInput.value,'IOE1234567890');
+    assert.equal(saved.size,0);
+  }
+});
+
+test('open and resumed tabs switch at Taiwan boundaries, including a missing image',()=>{
+  const {run,nodes,ctx}=harness();
+  let ms=Date.parse('2026-12-19T15:59:59.500Z');
+  ctx.Date=class extends Date {
+    constructor(...args){super(...(args.length ? args : [ms]));}
+    static now(){return ms;}
+  };
+  const events={};
+  ctx.document.addEventListener=ctx.window.addEventListener=(name,handler)=>events[name]=handler;
+  let timer;
+  ctx.setTimeout=(fn,delay)=>{timer={fn,delay};return 1;};
+  ctx.clearTimeout=()=>{timer=null;};
+  run('refresh=async()=>{};start()');
+  assert.equal(timer.delay,500);
+  ms+=500;timer.fn();
+  assert.match(nodes.flight.src,/christmas/);
+  nodes.flight.onerror();
+  assert.equal(nodes.flight.src,'../assets/hemi-plane-main.png');
+  ms=Date.parse('2026-12-26T15:59:59.999Z');
+  events.pageshow();
+  assert.equal(timer.delay,1);
+  ms++;timer.fn();
+  assert.equal(run('state.theme'),null);
+  ms-=1000;events.pageshow();
+  assert.match(nodes.flight.src,/christmas/);
+  ms+=60000;events.visibilitychange();
+  assert.equal(nodes.flight.src,'../assets/hemi-plane-main.png');
+  assert.equal(run('state.theme'),null);
 });
 
 test('no network never claims no change, static backup cannot outrank fresh cloud',async()=>{

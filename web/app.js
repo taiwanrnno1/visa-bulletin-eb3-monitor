@@ -222,7 +222,7 @@ function showFreshness() {
   $("noticeText").hidden = state.live;
   $("noticeText").textContent = state.live ? "" : "暫時無法確認最新排期，目前比對使用上次核對的資料。請查閱國務院原文。";
   $("sharePreview").textContent = [
-    state.festive ? "🎄 黑咪快報｜Merry Christmas! 🐈‍⬛" : "🐈‍⬛ 黑咪快報｜排期更新",
+    state.theme?.shareTitle ?? "🐈‍⬛ 黑咪快報｜排期更新",
     ...(state.live ? [] : ["⚠️ 備存資料，請核對原文"]),
     `🇹🇼 台灣 EB-3 ｜ ${issue(current)}排期${publication(current)}`,
     "",
@@ -230,7 +230,7 @@ function showFreshness() {
     `📊 與上期相比　${movement(prior[FIELD],current[FIELD])}`,
     `🗓️ 上期　${issue(prior)} · ${prior[FIELD]}${publication(prior)}`,
     "",
-    ...(state.festive ? ["🎁 等排期的你辛苦了，願下一份好消息就輪到你！🐾"] : []),
+    ...(state.theme?.wish ? [state.theme.wish] : []),
     "✈️ 黑咪快報　" + SITE
   ].join("\n");
   $("copyShareCard").disabled = false;
@@ -362,10 +362,10 @@ function renderHistory() {
     if (!date) return;
     const connected = series[i-1] && rows[i].year*12+rows[i].month === rows[i-1].year*12+rows[i-1].month+1;
     const delta = connected ? Math.sign(date-series[i-1]) : 0;
-    const color = ["#c34c51",state.festive ? "#527e75" : "#447ebf","#098264"][delta+1];
+    const color = ["#c34c51",state.theme?.flatLine ?? "#447ebf","#098264"][delta+1];
     if (connected) {
       counts[delta+1]++;
-      draw("path",{d:`M${x(i-1)} ${y(i-1)}L${x(i)} ${y(i)}V${height}H${x(i-1)}Z`,fill:state.festive ? "#d8eee5" : "#e4f1ff",opacity:0.7});
+      draw("path",{d:`M${x(i-1)} ${y(i-1)}L${x(i)} ${y(i)}V${height}H${x(i-1)}Z`,fill:state.theme?.chartFill ?? "#e4f1ff",opacity:0.7});
       draw("line",{x1:x(i-1),y1:y(i-1),x2:x(i),y2:y(i),stroke:color,"stroke-width":2.6});
     }
     draw("circle",{cx:x(i),cy:y(i),r:3.7,fill:color,stroke:"white","stroke-width":1.2});
@@ -404,14 +404,48 @@ function renderHistory() {
     tr.insertCell().textContent = row[FIELD];
   }
 }
+
+// Seasonal artwork uses the existing classic layout. Include the year and Taiwan offset.
+// Only add approved, non-overlapping windows here. End is exclusive.
+const seasons = [
+  {
+    start: Date.parse("2026-12-20T00:00:00+08:00"),
+    end: Date.parse("2026-12-27T00:00:00+08:00"),
+    flight: "../assets/christmas.webp",
+    flatLine: "#527e75",
+    chartFill: "#d8eee5",
+    shareTitle: "🎄 黑咪快報｜Merry Christmas! 🐈‍⬛",
+    wish: "🎁 等排期的你辛苦了，願下一份好消息就輪到你！🐾"
+  }
+];
+
+// The original image in the HTML is authoritative, even when a seasonal image fails.
+const classicFlight = $("flight").getAttribute("src");
+let seasonTimer;
 function seasonalTheme(now = new Date()) {
-  const active = now >= new Date("2026-12-20T00:00:00+08:00") && now < new Date("2026-12-27T00:00:00+08:00");
-  if (state.festive === active) return;
-  state.festive = active;
-  document.documentElement.classList.toggle("christmas",active);
-  $("flight").src = active ? "../assets/christmas.webp" : "../assets/hemi-plane-main.png";
-  $("holiday").hidden = !active;
+  const time = now.getTime();
+  const theme = seasons.find(s => s.start <= time && time < s.end) ?? null;
+  if (state.theme === theme) return;
+  state.theme = theme;
+  const flight = $("flight");
+  flight.onerror = theme?.flight ? () => {
+    flight.onerror = null;
+    flight.src = classicFlight;
+  } : null;
+  const src = theme?.flight ?? classicFlight;
+  if (flight.getAttribute("src") !== src) flight.src = src;
   if (state.current) { renderHistory(); showFreshness(); }
+}
+
+function syncSeason() {
+  clearTimeout(seasonTimer);
+  const now = new Date();
+  seasonalTheme(now);
+  const next = Math.min(...seasons.flatMap(s => [s.start,s.end]).filter(t => t > now.getTime()));
+  // Bound long waits to stay within browser timer limits. No timer after the last event.
+  if (Number.isFinite(next)) {
+    seasonTimer = setTimeout(syncSeason, Math.min(86400000, Math.max(0, next - Date.now())));
+  }
 }
 
 async function subscription() {
@@ -474,7 +508,8 @@ async function toggleNotifications() {
 }
 
 function start() {
-  seasonalTheme();
+  syncSeason();
+  window.addEventListener("pageshow", syncSeason);
   $("openGuide").onclick = () => $("guideModal").showModal();
   $("checkNow").onclick = refresh;
   $("enableNotifications").onclick = toggleNotifications;
@@ -490,6 +525,7 @@ function start() {
     } catch (error) { if (error.name !== "AbortError") feedback("請從瀏覽器複製網址。"); }
   };
   $("copyShareCard").onclick = async () => {
+    syncSeason();
     showFreshness();
     try { await copyText($("sharePreview").textContent); feedback("已複製排期分享文"); }
     catch { feedback("請手動選取分享文後複製。"); }
@@ -572,10 +608,10 @@ function start() {
     new ResizeObserver(() => { if (state.current) renderHistory(); }).observe($("historyChart"));
   }
   refresh();
-  window.setInterval(() => { seasonalTheme(); showFreshness(); refresh(); }, POLL);
+  window.setInterval(() => { syncSeason(); showFreshness(); refresh(); }, POLL);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    seasonalTheme();
+    syncSeason();
     showFreshness();
     if (!state.live || Date.now()-state.checked >= POLL) refresh();
   });
