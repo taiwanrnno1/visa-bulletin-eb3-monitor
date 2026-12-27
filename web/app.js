@@ -144,6 +144,7 @@ function encouragementFor(movement) {
 
 function launchFireworks() {
   if (!window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (document.body.dataset.paused === "yes") return;
   const fireworks = $("fireworks");
   fireworks.replaceChildren();
   fireworks.classList.add("active");
@@ -234,6 +235,7 @@ function showFreshness() {
     "✈️ 黑咪快報　" + SITE
   ].join("\n");
   $("copyShareCard").disabled = false;
+  $("makeCard").disabled = false;
 }
 
 async function getJSON(url) {
@@ -322,6 +324,16 @@ function renderPd() {
   $("gapDays").textContent = "與截止日相差：" + (pd && pd <= today && cutoff ? Math.abs(daysBetween(pd,cutoff))+" 天" : "--");
   $("clearPd").hidden = !input && !read(PD);
   $("pdDatePicker").value = pd ? toIsoDate(pd) : "";
+  const valid = pd && pd <= today && cutoff;
+  const earlier = valid && pd < cutoff;
+  document.body.dataset.ready = earlier ? "yes" : "no";
+  $("distance").hidden = !valid;
+  if (valid) {
+    $("from").textContent = (earlier ? "我的 PD · " : "表 A 截止日 · ") + toIsoDate(earlier ? pd : cutoff);
+    $("to").textContent = (earlier ? "表 A 截止日 · " : "我的 PD · ") + toIsoDate(earlier ? cutoff : pd);
+  } else {
+    $("from").textContent = $("to").textContent = "";
+  }
   function display(title, text, tone="") {
     result.parentElement.dataset.tone = tone;
     result.textContent = title;
@@ -366,12 +378,15 @@ function renderHistory() {
     if (connected) {
       counts[delta+1]++;
       draw("path",{d:`M${x(i-1)} ${y(i-1)}L${x(i)} ${y(i)}V${height}H${x(i-1)}Z`,fill:state.theme?.chartFill ?? "#e4f1ff",opacity:0.7});
-      draw("line",{x1:x(i-1),y1:y(i-1),x2:x(i),y2:y(i),stroke:color,"stroke-width":2.6});
+      draw("line",{class:"leg",pathLength:1,x1:x(i-1),y1:y(i-1),x2:x(i),y2:y(i),stroke:color,"stroke-width":2.6});
     }
     draw("circle",{cx:x(i),cy:y(i),r:3.7,fill:color,stroke:"white","stroke-width":1.2});
   });
   const cursor = draw("line",{y1:1,y2:height,stroke:"#174c97","stroke-dasharray":"4 3"});
-  const marker = draw("circle",{r:5.5,fill:"#164e9c",stroke:"white","stroke-width":2});
+  const marker = draw("path",{
+    d:"M-4 4 Q-6 2 -3 -1 Q0 -5 3 -1 Q6 2 4 4 Q2 5 0 4 Q-2 5 -4 4 M-6 -3a1.5 2 0 1 0 .1 0 M-2 -7a1.65 2 0 1 0 .1 0 M2 -7a1.65 2 0 1 0 .1 0 M6 -3a1.5 2 0 1 0 .1 0",
+    fill:"#15588b",stroke:"white","stroke-width":1.8,"paint-order":"stroke"
+  });
   slider.max = rows.length-1;
   const savedIndex = rows.findIndex(row => row.source_url === state.selected);
   slider.value = savedIndex < 0 ? slider.max : savedIndex;
@@ -384,7 +399,7 @@ function renderHistory() {
     $("pointMove").textContent = movement(prior?.[FIELD],row[FIELD]);
     slider.setAttribute("aria-valuetext",issue(row)+"，"+valueLabel(row[FIELD])+"，"+$("pointMove").textContent);
     cursor.setAttribute("x1",x(i)); cursor.setAttribute("x2",x(i));
-    marker.setAttribute("cx",x(i)); marker.setAttribute("cy",series[i]?y(i):-30);
+    marker.setAttribute("transform", "translate(" + x(i) + "," + (series[i] ? y(i) : -30) + ")");
   };
   slider.oninput();
   $("chartStart").textContent = issue(rows[0],true);
@@ -421,6 +436,7 @@ const seasons = [
 
 // The original image in the HTML is authoritative, even when a seasonal image fails.
 const classicFlight = $("flight").getAttribute("src");
+const classicFlightSet = $("flight").getAttribute("srcset") || "";
 let seasonTimer;
 function seasonalTheme(now = new Date()) {
   const time = now.getTime();
@@ -430,8 +446,10 @@ function seasonalTheme(now = new Date()) {
   const flight = $("flight");
   flight.onerror = theme?.flight ? () => {
     flight.onerror = null;
+    flight.srcset = classicFlightSet;
     flight.src = classicFlight;
   } : null;
+  flight.srcset = theme?.flight ? "" : classicFlightSet;
   const src = theme?.flight ?? classicFlight;
   if (flight.getAttribute("src") !== src) flight.src = src;
   if (state.current) { renderHistory(); showFreshness(); }

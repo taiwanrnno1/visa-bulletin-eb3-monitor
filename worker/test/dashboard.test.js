@@ -18,6 +18,7 @@ function harness() {
   });
   const nodes = Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],node()]));
   nodes.flight.src = html.match(/id="flight"[^>]*src="([^"]+)"/)[1];
+  nodes.flight.srcset = html.match(/id="flight"[^>]*srcset="([^"]+)"/)[1];
   const saved = new Map();
   const ctx = vm.createContext({
     document:{getElementById:id=>nodes[id],createElement:node,createElementNS:node,
@@ -229,4 +230,36 @@ test('mocked push opt-in sends only a subscription, cancellation does not re-reg
   assert.equal(sub,null);
   assert.equal(nodes.enableNotifications.textContent,'開啟通知');
   assert.equal(posts.length,1);
+});
+
+test('TW to USA flight artwork restores its responsive source and never substitutes preview data', () => {
+  const {run,nodes} = harness();
+  assert.equal((html.match(/<b>TW<\/b>.*?<b>USA<\/b>/g) || []).length, 2);
+  const flight = read('web/flight.js');
+  assert.match(flight,/TW → USA/);
+  assert.doesNotMatch(html+flight+read('web/flight.css'),/JFK|TPE|紐約|歷史試看|savedSnapshot/);
+  assert.doesNotMatch(flight,/receiptInput|pdInput|localStorage/);
+  const normal = html.match(/id="flight"[^>]*srcset="([^"]+)"/)[1];
+  assert.ok(readFileSync(new URL('../../web/'+normal,import.meta.url)).length);
+  run('seasonalTheme(new Date(seasons[0].start))');
+  assert.equal(nodes.flight.srcset,"");
+  run('seasonalTheme(new Date(seasons[0].end))');
+  assert.equal(nodes.flight.srcset,normal);
+});
+
+test('date comparison clears with PD and only celebrates an earlier date', () => {
+  const {run,nodes,ctx} = harness();
+  ctx.snapshot.history.at(-1)[field] = "15AUG24";
+  run("render(snapshot,false,snapshot)");
+  assert.equal(nodes.distance.hidden,true);
+  for (const [day,ready] of [["14AUG24","yes"],["15AUG24","no"],["16AUG24","no"]]) {
+    nodes.pdInput.value = day;
+    run('renderPd()');
+    assert.equal(ctx.document.body.dataset.ready,ready);
+    assert.equal(nodes.distance.hidden,false);
+  }
+  nodes.pdInput.value = "";
+  run('renderPd()');
+  assert.equal(nodes.distance.hidden,true);
+  assert.equal(nodes.from.textContent + nodes.to.textContent,"");
 });

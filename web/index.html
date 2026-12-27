@@ -13,9 +13,20 @@
   <meta name="theme-color" content="#2f8fa7">
   <meta name="apple-mobile-web-app-title" content="黑咪快報">
   <link rel="stylesheet" href="styles.css?v=20261227classic">
-  <script defer src="app.js?v=20261227season1"></script>
+  <link rel="stylesheet" href="flight.css?v=twusa1">
+  <script defer src="app.js?v=twusa1"></script>
+  <script defer src="flight.js?v=twusa1"></script>
 </head>
-<body>
+<body class="sky">
+<div id="horizon" aria-hidden="true">
+  <div class="vista"></div><div class="sparkles"></div><div class="moon"></div>
+  <svg class="airpath" viewBox="0 0 1440 435" preserveAspectRatio="none">
+    <path d="M112 127 Q225 18 335 80 C442 140 292 198 331 90 C355 25 411 14 471 20 M975 73 Q1094 13 1179 78 C1250 132 1144 153 1160 85 Q1175 1 1326 89" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="6 10"/>
+    <g fill="#fa9057" stroke="white" stroke-width="4"><circle cx="112" cy="127" r="7"/><circle cx="1326" cy="89" r="7"/></g>
+  </svg>
+  <svg class="wind" viewBox="0 0 1200 140" preserveAspectRatio="none"><path fill="#fff" d="M-20 66Q22 -2 90 50Q110 10 190 78Q270 84 355 89Q450 78 510 88Q547 68 620 97Q654 60 760 84Q839 34 912 72Q970 40 1005 67Q1036 2 1110 55Q1166 12 1220 56V150H-20Z"/></svg>
+</div>
+
     <div class="fireworks" id="fireworks" aria-hidden="true"></div>
     <div class="background-decor" aria-hidden="true">
       <span class="bubble bubble-one"></span>
@@ -30,10 +41,11 @@
           <div>
           <div class="title-row">
             <div class="hemi-landing" aria-hidden="true">
-              <img id="flight" class="nurse-badge" src="../assets/hemi-plane-main.png" alt="" />
+              <span class="aircraft"><img id="flight" class="nurse-badge" src="../assets/hemi-plane-main.png" srcset="../assets/heimi-flight.webp" alt="" /><i></i></span>
             </div>
             <h1 class="brand-title">
-              <img src="../assets/news-title.png" alt="Visa Bulletin EB-3 台灣排期 黑咪快報" />
+              <img src="../assets/news-title.png" srcset="../assets/news-title.webp" width="1834" height="740" fetchpriority="high" alt="Visa Bulletin EB-3 台灣排期 黑咪快報" />
+              <button type="button" id="pat" aria-label="摸摸黑咪" title="摸摸黑咪"></button>
             </h1>
             <div class="brand-bottom-row">
               <p class="byline">
@@ -73,6 +85,7 @@
       <p id="noticeText" role="status" hidden></p>
       <section class="snapshot">
         <div class="metric primary">
+          <span class="seal" aria-hidden="true">HEIMI<br><svg class="jet" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 12l4 1.5H12L7 1h4l10 12h7q5 2.5 0 5H21L11 30H7l5-12H5L1 20 0 19l2-3-2-3Z"/></svg><br>AIR MAIL</span>
           <div class="metric-label-row">
             <span class="label">📅 EB-3 表 A 截止日</span>
             <a id="sourceLink" href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html" target="_blank" rel="noreferrer">國務院官方公告 ↗</a>
@@ -85,6 +98,8 @@
           </div>
         </div>
         <div class="metric movement">
+          <span class="trail" aria-hidden="true"><b>TW</b><i></i><svg class="jet" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 12l4 1.5H12L7 1h4l10 12h7q5 2.5 0 5H21L11 30H7l5-12H5L1 20 0 19l2-3-2-3Z"/></svg><i></i><b>USA</b></span>
+          <span class="buddy cat" aria-hidden="true"></span>
           <span class="label">📣 相較上個月</span>
           <strong id="movementValue">--</strong>
           <a class="mini-link" id="previousSourceLink" hidden target="_blank" rel="noreferrer">比較基準：--</a>
@@ -97,6 +112,7 @@
           <h2 id="encouragementTitle">正在核對排期喵～</h2>
           <p id="encouragement">黑咪陪你一起等消息。</p>
         </div>
+        <span class="buddy cat" aria-hidden="true"></span>
         <div class="pulse-card" aria-hidden="true">
           <div class="ecg-window">
             <svg class="ecg-strip nsr-strip" viewBox="0 0 360 120" role="img">
@@ -118,6 +134,7 @@
           <h2>我的 PD</h2>
           <p>輸入 Priority Date，對照最新的表 A 截止日。</p>
         </div>
+        <span class="cat count" aria-hidden="true"></span>
         <form class="pd-form" id="pdForm">
           <div class="form-tools"><label for="pdInput">Priority Date</label><button type="button" id="clearPd" class="small-clear" hidden>清除 PD</button></div>
           <div class="pd-row">
@@ -145,6 +162,10 @@
             <span id="gapDays">與截止日相差：--</span>
           </div>
           <p id="progressText">輸入 PD 後，顯示它與本月表 A 截止日的差距；這不是等待時間預測。</p>
+          <div class="trip" aria-hidden="true">
+            <span class="cat count"></span>
+            <div id="distance" class="distance" hidden><span id="from"></span><i></i><svg class="jet" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 12l4 1.5H12L7 1h4l10 12h7q5 2.5 0 5H21L11 30H7l5-12H5L1 20 0 19l2-3-2-3Z"/></svg><i></i><span id="to"></span></div>
+          </div>
         </article>
 
         <article class="share-card" id="shareCard">
@@ -152,9 +173,10 @@
             <p class="section-chip">📣 本月懶人包</p>
             <button id="copyShareCard" disabled class="secondary-action compact-button" type="button">🐱 複製分享文</button>
           </div>
+          <span class="cat ticket" aria-hidden="true"></span>
           <h2>黑咪快報分享卡</h2>
           <div class="share-preview" id="sharePreview">正在取得排期資料…</div>
-          <p id="shareStatus">可直接複製到 LINE、IG 或社群喵～</p>
+          <p id="shareStatus"><button type="button" class="post-link" id="makeCard" disabled>💌 預覽與下載圖卡</button>　不含個人資料</p>
         </article>
       </section>
 
@@ -166,6 +188,7 @@
             <a class="official-link" href="https://www.uscis.gov/casestatus" target="_blank" rel="noreferrer">🐱 開啟 USCIS 官方查詢 ↗</a>
           </div>
         </div>
+        <span class="cat detective" aria-hidden="true"></span>
         <form class="case-form" id="caseForm">
           <div class="form-tools"><label for="receiptInput">Receipt Number 選填</label>
             <button class="small-clear" id="copyReceipt" type="button">複製號碼</button>
@@ -185,6 +208,7 @@
             <strong>EB-3 表 A 台灣排期近兩年走勢</strong>
           </span>
           <em id="historySummary">點開查看各期公告</em>
+          <span class="trail" aria-hidden="true"><b>TW</b><i></i><svg class="jet" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 12l4 1.5H12L7 1h4l10 12h7q5 2.5 0 5H21L11 30H7l5-12H5L1 20 0 19l2-3-2-3Z"/></svg><i></i><b>USA</b></span>
         </summary>
         <div class="history-body">
           <div class="ranges" role="group" aria-label="顯示期數">
@@ -253,6 +277,16 @@
           <img src="../assets/heimi-accountant-modal.png" alt="" />
         </div>
         <p class="pd-modal-text" id="pdModalText"></p>
+  </dialog>
+  <div id="displayControls" role="group" aria-label="顯示設定">
+    <button type="button" id="night" aria-label="夜間飛行" title="夜間飛行" aria-pressed="false">☾</button>
+    <button type="button" id="pause" aria-label="暫停動畫" title="暫停動畫" aria-pressed="false">Ⅱ</button>
+  </div>
+  <dialog id="postcard" class="guide-dialog" aria-labelledby="cardTitle">
+    <form method="dialog"><button class="guide-close" aria-label="關閉圖卡" autofocus>×</button></form>
+    <h2 id="cardTitle">黑咪航空明信片</h2>
+    <canvas width="1080" height="1080" id="print" aria-label="黑咪快報分享圖卡"></canvas>
+    <button type="button" id="download">下載 PNG 圖卡</button>
   </dialog>
   <div id="feedback" role="status" hidden></div>
 </body>

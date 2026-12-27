@@ -1,0 +1,256 @@
+/* The dashboard keeps its classic grid. All scenery and sprites are decorative. */
+.sky {
+  --dawn: url("../assets/tw-usa.webp");
+  --cats: url("../assets/travel-cats.webp");
+}
+#horizon,.cat,.seal,.trail,.trip,#pat{display:none}
+.aircraft{display:block;position:relative;width:100%;height:100%}
+#postcard{width:min(92vw,480px);padding:21px}#print{display:block;width:100%;height:auto;margin:18px 0;border-radius:14px}
+#postcard h2{font-size:22px}#download{width:100%}#feedback{bottom:70px}
+body.sky{
+ --ink:#183651;--muted:#456680;--accent:#12728a;--accent-strong:#10597d;--line:#cae0ee;
+ --card:#fffe;--shade:0 10px 24px #254a7411,0 2px 5px #5280a109,inset 0 0 0 3px #ffffff83;
+ background:radial-gradient(ellipse at 1% 34%,#ffdee88c,transparent 47%),radial-gradient(ellipse at 98% 43%,#c9f3e1b5,transparent 43%),linear-gradient(155deg,#f4faff,#eaf5ff 65%,#fdf4ee);
+}
+body.sky[data-mood=advanced]{--accent:#168166;--accent-strong:#09604c}
+body.sky[data-mood=retrogressed]{--accent:#bf5865;--accent-strong:#9e424b}
+.sky #horizon{display:block;position:absolute;inset:0 0 auto;height:485px;overflow:hidden;pointer-events:none;isolation:isolate;mask-image:linear-gradient(#000 0 81%,transparent)}
+.vista{position:absolute;inset:0;background:var(--dawn) center/100% 100% no-repeat}
+.airpath{position:absolute;inset:0;width:100%;height:95%;color:#2479a889;animation:trace 32s linear infinite}
+.wind{position:absolute;bottom:-10px;left:-8%;width:116%;height:35%;opacity:.58;animation:sail 17s ease-in-out infinite alternate}
+@keyframes trace{to{stroke-dashoffset:-240}}
+@keyframes sail{0%{transform:translateX(-5%)}to{transform:translateX(5%)}}
+.sky .background-decor{mask-image:linear-gradient(transparent 0 10%,black 70%)}
+.sky .background-decor:after,.sky .background-decor:before{content:"✦";color:#ffd073}
+.sky .brand-title img{filter:drop-shadow(0 4px 5px #16587c26)}
+.sky #pat{display:block;position:absolute;inset:3% 2% 3% auto;width:32%;border-radius:50%;padding:0;box-shadow:none;background:none;cursor:pointer;min-height:1px}
+.sky .hemi-landing:before,.sky .hemi-landing:after{display:none}
+.sky .aircraft{animation:cruise 7s ease-in-out infinite}
+.sky .nurse-badge{animation:none;filter:drop-shadow(0 8px 7px #1a466734)}
+.sky .aircraft i{position:absolute;left:19.7%;top:78%;width:19%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#fff9,transparent 24%,transparent 48%,#fff9 50%,transparent 73%);animation:rotor .46s linear infinite}
+.sky .aircraft:after{content:"";position:absolute;left:91%;top:64%;width:88%;height:14%;background:linear-gradient(90deg,#ffffffce,transparent);clip-path:polygon(0 28%,100% 2%,100% 100%,0 60%);z-index:-1}
+@keyframes rotor{from{transform:translate(-50%,-50%) scaleX(.57) rotate(0deg)}to{transform:translate(-50%,-50%) scaleX(.57) rotate(360deg)}}
+@keyframes cruise{0%,100%{transform:translate(0,6px) rotate(-4deg)}45%{transform:translate(10px,-7px) rotate(4deg)}75%{transform:translate(-6px,0) rotate(-2deg)}}
+.sky .ios-note{color:#193958;text-shadow:0 0 3px white,0 0 7px white,0 0 12px white}
+.sky .byline,.sky .disclaimer-ticker,.sky .secondary-action,.sky .official-link,.sky #historySourceLink{background:#ffffffed;border-color:#bad8e8;box-shadow:0 3px 10px #36698414}
+.sky .byline span:first-child,.sky .bulletin-name,.sky h2,.sky .history-toggle strong{color:var(--ink)}
+.sky .byline span:last-child{color:#ab435a}
+.sky .ticker-track{width:max-content;animation:newsRun 40s linear infinite}
+@keyframes newsRun{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.sky .top-actions #enableNotifications,.sky #savePd,.sky #saveReceipt,.sky #download{background:linear-gradient(115deg,#06756e,#137da1);box-shadow:inset 0 1px 1px #fff7,0 4px 10px #29859724;color:white}
+.sky :is(.metric,.pd-panel,.case-panel,.message-panel,.history-panel,.progress-card,.share-card,.feed){border-color:#bed9e6;box-shadow:var(--shade);background:linear-gradient(125deg,#fff,#f2fbff)}
+.sky .metric.primary{background:linear-gradient(122deg,#f5fdff,#dcf5ff)}
+.sky .metric.movement{background:linear-gradient(128deg,#fffaf1,#fff4d9)}
+.sky .metric:before,.sky .metric:after,.sky .case-panel:before,.sky .case-panel:after,.sky .pd-panel:after,.sky .share-card:after,.sky .progress-card:after,.sky .history-panel:after,.sky .feed:before{display:none}
+.sky .metric.primary .date-link,.sky #movementValue{color:var(--accent-strong)}
+.sky .metric-label-row a,.sky .section-chip{color:var(--accent-strong);background:#ffffffd9;border:0;box-shadow:0 0 0 1px #277b9626}
+.sky .metric-label-row a{border:1px solid transparent}
+.sky .metric .subvalue,.sky .metric .mini-link,.sky .metric .label,.sky .message-panel p,.sky .feed-head span{color:#35556d}
+.sky .metric .seal{display:block;position:absolute;right:17px;top:29px;transform:rotate(12deg);width:87px;height:87px;border-radius:50%;border:4px double currentColor;color:#2f89b09c;font:900 10px/1.1 system-ui;letter-spacing:1.2px;box-shadow:0 0 0 2px #3895bc35;padding-top:10px;text-align:center}
+.jet{width:21px;height:21px;vertical-align:middle;flex-shrink:0}
+.seal .jet{width:32px;height:32px;transform:rotate(-34deg)}
+.seal:after{content:"";position:absolute;width:35px;height:16px;right:86%;top:54%;border-block:2px solid currentColor;background:linear-gradient(transparent 44%,currentColor 45% 57%,transparent 58%);opacity:.55}
+.sky .trail,.sky .distance{display:flex;align-items:center;justify-content:space-between;gap:9px;color:#28799b}
+.sky .trail{position:absolute;right:8%;top:25%;width:34%;height:43%;font:800 12px system-ui;letter-spacing:1px;pointer-events:none}
+.trail i,.distance i{flex:1;height:0;border-top:2px dashed currentColor;opacity:.43}
+.trail .jet{animation:glide 4.5s ease-in-out infinite alternate;transform:rotate(-12deg)}
+@keyframes glide{0%{transform:translate(-8px,2px) rotate(-11deg)}to{transform:translate(7px,-2px) rotate(2deg)}}
+.sky .message-panel{background:linear-gradient(118deg,#e6fff5,#fdffff 62%,#e2f7fd);border-color:#afdecd}
+.sky[data-mood=same] .message-panel{background:linear-gradient(110deg,#e5f4ff,#fffefa)}
+.sky[data-mood=retrogressed] .message-panel{background:linear-gradient(110deg,#ffecef,#fffaf7)}
+.sky .message-panel:before{background:#fff5}
+.sky .message-panel:after{content:"";width:62%;height:100%;inset:auto auto -1px 13%;background:radial-gradient(ellipse 20% 35% at 50% 115%,#c8e9f467 99%,transparent),radial-gradient(ellipse 33% 40% at 80% 117%,#c8e9f467 99%,transparent);transform:none}
+.sky #messageKicker{color:var(--accent-strong)}
+.sky .cat{display:block;position:absolute;pointer-events:none;aspect-ratio:1;background:var(--cats) 0 0 /300% 200% no-repeat;animation:lift 3.9s ease-in-out infinite alternate;z-index:1}
+.sky .message-panel .buddy{width:151px;right:29%;top:calc(50% - 75px)}
+.sky .metric .buddy,.sky .pd-panel .count{display:none}
+.sky[data-mood=same] .buddy{background-position:50% 0;animation-duration:5s}
+.sky[data-mood=retrogressed] .buddy{background-position:100% 0}
+.sky .count{background-position:0 100%}
+.sky .detective{background-position:50% 100%;width:99px;right:61%;top:6px;animation-delay:-1.7s}
+.sky .ticket,.sky[data-ready=yes] .count{background-position:100% 100%}
+.sky .ticket{width:78px;top:34px;right:31%;animation-delay:-2.7s}
+@keyframes lift{from{transform:translateY(1px) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
+.sky .progress-card{background:radial-gradient(ellipse 29% 23% at 9% 109%,#fff 99%,transparent),radial-gradient(ellipse 38% 31% at 100% 110%,#fff 99%,transparent),linear-gradient(#feffff,#ebf8ff 66%,#bfebff)}
+.sky .trip{display:flex;position:absolute;inset:auto 4% 12px;height:45%;align-items:center;justify-content:center;flex-direction:column}
+.sky .trip .cat{position:relative;height:83%;max-height:175px}
+.sky .distance{font-size:12px;font-weight:bold;width:100%;gap:6px;color:#235978;margin-top:3px}
+.sky .share-card{background:linear-gradient(130deg,#fffefd,#fff2eb)}
+.sky .share-preview{border:1px solid #e5d4c7;background:linear-gradient(#fffdf7,#fffdf7) padding-box,white;box-shadow:0 3px 8px #94663c0d}
+.sky .share-preview:after{content:"";position:absolute;inset:0;border:4px solid transparent;border-radius:inherit;background:repeating-linear-gradient(135deg,#ef8b7c 0 9px,transparent 9px 17px,#539cbd 17px 26px,transparent 26px 34px) border-box;mask:linear-gradient(black,black) padding-box,linear-gradient(black,black);mask-composite:exclude;pointer-events:none;opacity:.84}
+.sky .case-panel{background:linear-gradient(112deg,#fef9f1,#fff)}
+.sky .history-toggle .trail{top:15%;right:26%;width:20%;height:45%}
+.sky .feed-head{background:#eaf7fd}
+.sky .leg{stroke-dasharray:1;animation:lineIn 0.6s ease-out backwards}
+@keyframes lineIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.sky .site-footer{color:#365168}
+.sky .pd-modal-heading img{object-fit:contain}
+body.sky.night{--ink:#e1efff;--muted:#c3d9eb;--accent-strong:#8ee5db;--accent:#a4e9ef;--wash:#203c58;--line:#4b6c86;--shade:0 10px 20px #0002;color:var(--ink);background:radial-gradient(ellipse at 12% 15%,#263969,transparent 48%),linear-gradient(125deg,#0f2241,#0c3345)}
+.night .vista{filter:brightness(.5) hue-rotate(33deg) saturate(1.5)}
+.night #horizon{background:#173757}
+.night .vista:after{content:"";position:absolute;inset:0;background:linear-gradient(#0f2655dc,#095da041 60%,#122a53ad)}
+.night .wind{opacity:.12}
+.night .moon{position:absolute;top:9%;right:17%;width:min(6vw,72px);aspect-ratio:1;border-radius:50%;background:#fff5c8;box-shadow:0 0 35px #fff3c781}
+.night .airpath{color:#fffbd780}
+.night .sparkles{position:absolute;inset:0;background:radial-gradient(circle at 21px 39px,#fff9c8 1.4px,transparent 2px) 0 0/112px 87px,radial-gradient(circle at 48px 19px,#ffffffac 1.1px,transparent 1.7px) 0 0/83px 69px;animation:stars 2.4s infinite alternate;mask-image:linear-gradient(black,transparent 79%)}
+@keyframes stars{to{opacity:.4}}
+body.night :is(.metric,.message-panel,.pd-panel,.progress-card,.share-card,.history-panel,.case-panel,.feed,.guide-dialog,.site-footer){background:linear-gradient(120deg,#152e4c,#153a51);border-color:#426684}
+body.night :is(.byline,.disclaimer-ticker,.secondary-action,.official-link,.section-chip,.metric-label-row a,.share-preview,.progress-stats span,.pd-modal-text,.chart,.history-toggle:after,.feed-head,#historySourceLink,.ranges,.chart-info,th,.table-wrap){background:#203f59;border-color:#41658a;color:#c6f3f8}
+body.night :is(p,span,.label,.subvalue,.mini-link,a,label,h2,.history-toggle strong,.byline span:first-child,.byline span:last-child,.feed-head span,.trail,.distance,.site-footer,.small-clear,.history-toggle:after,.ranges button,.metric-label-row a,.history-toggle em,.share-preview,.progress-stats span){color:#e2f6ff;text-shadow:none}
+body.night :is(.date-link,#movementValue,#messageKicker,#progressBadge,#historyPoint){color:#99f9d5}
+body.night[data-mood=retrogressed] :is(#movementValue,#messageKicker){color:#ffb6a9}
+.night .message-panel:before,.night .message-panel:after,.night .bubble{opacity:.06}
+.night .metric .seal{color:#6aa8c6}
+.night .ranges button[aria-pressed=true]{background:#13768b}
+.night input{background:#10263d;color:white;border-color:#557099}
+.night input::placeholder{color:#a5b7c9}
+.night .ios-note{background:#183d5cd9;border-radius:10px}
+body:is(.paused,.sleep) *,body:is(.paused,.sleep) *:before,body:is(.paused,.sleep) *:after{animation-play-state:paused!important}
+.sky .section-chip{border:1px solid transparent}
+.sky .progress-card .trip{pointer-events:none}
+@media(max-width:1150px){
+ .sky .metric .seal{top:10px;width:57px;height:57px;right:11px;padding:4px 0;font-size:7px}
+ .sky .seal .jet{width:21px;height:21px}
+ .sky .metric.movement .trail{right:5%;width:33%}
+ .sky .detective{width:73px;right:61%;top:7px}
+ .sky .ticket{width:60px;top:42px;right:34%}
+ .sky .message-panel .buddy{width:121px;top:calc(50% - 60px);right:31%}
+ .sky .history-toggle .trail{right:25%;width:18%}
+}
+@media(max-width:1050px){
+ .sky .metric .seal{top:5px;right:12px;transform:scale(.82) rotate(12deg);transform-origin:top right}
+ .sky .aircraft{width:85%;height:85%;margin-left:15px}
+ .sky .aircraft img{width:100%;height:100%}
+ .sky .message-panel .buddy{width:105px;top:calc(50% - 54px);right:32%}
+ .sky .history-toggle .trail{display:none}
+ .sky .detective{width:63px}
+}
+@media(max-width:960px){
+ .sky .trip{display:none}
+ .sky .pd-panel .count{display:block;width:70px;right:62%;top:14px}
+ .sky .message-panel .buddy{top:8px;right:7%;width:114px}
+ .sky .ticket{right:24%;top:22px;width:90px}
+ .sky .trail{gap:5px;font-size:10px}
+ .sky .aircraft{width:69%;height:69%}
+ .sky .airpath{opacity:.3}
+}
+@media(max-width:880px){
+ .sky .metric .seal{transform:rotate(12deg);top:26px;right:24px;width:82px;height:82px;font-size:10px;padding-top:9px}
+ .sky .seal .jet{width:30px;height:30px}
+ .sky .pd-panel .count{right:6%;top:10px;width:119px}
+ .sky .case-panel .detective{width:111px;top:9px;right:6%}
+ .sky .metric.movement .trail{right:6%;width:32%;font-size:12px}
+ .sky .hemi-landing{left:-10px}
+ .sky .aircraft{width:60%;height:60%}
+}
+@media(max-width:760px){
+ .sky #horizon{height:338px}
+ .sky .hemi-landing{left:0}
+ .sky .aircraft{width:100%;height:100%;margin:0}
+ .sky .ticket{width:57px;top:60px;right:6%}
+ .sky .message-panel .buddy{width:107px;top:11px;right:5%}
+ .sky .pd-panel .count,.sky .case-panel .detective{width:106px;top:9px}
+ .sky .metric .seal{top:31px;right:5%;transform:rotate(12deg) scale(.88)}
+ .sky .history-toggle .trail{display:flex;right:6%;top:auto;bottom:16px;width:34%;height:42px}
+ .sky .ios-note{background:#ffffffe8;border-radius:9px}
+ .night .ios-note{background:#113257eb}
+ .sky .progress-card{background:linear-gradient(125deg,#fff,#ebf8ff)}
+ .night .progress-card{background:#18334d}
+ .sky .metric.movement .trail{display:none}
+ .sky .message-panel .buddy{display:none}
+ .sky .metric.movement .buddy{display:block;width:109px;right:5%;top:calc(50% - 55px)}
+ .sky .message-panel:after{inset:auto 0 0 auto}
+ .sky .airpath{opacity:.7}
+}
+@media(max-width:555px){
+ .sky #horizon{height:326px}
+ .sky .vista{background:var(--dawn) center/auto 100% no-repeat}
+ .sky .vista:before{content:"";position:absolute;inset:0;background:var(--dawn) left center/auto 100% no-repeat,var(--dawn) right center/auto 100% no-repeat;background-size:170% 92%;background-position:left top;mask-image:linear-gradient(90deg,#000 0 13%,transparent 42%)}
+ .sky #horizon:before{content:"";position:absolute;inset:0;background:var(--dawn) right top/170% 92% no-repeat;mask-image:linear-gradient(-90deg,#000 0 14%,transparent 45%);z-index:1}
+ .night #horizon:before{filter:brightness(.41) hue-rotate(33deg)}
+ .sky .wind,.sky .moon{z-index:2}
+ .sky .aircraft{width:76%;height:76%}
+ .sky .metric.movement .buddy{width:87px;right:4%;top:calc(50% - 44px)}
+ .sky .metric .seal{right:3%;top:49px;transform:scale(.76) rotate(12deg);transform-origin:right top}
+ .sky .pd-panel .count,.sky .case-panel .detective{width:78px;top:10px;right:6%}
+ .sky .case-panel .detective{width:72px;top:8px}
+ .sky .history-toggle .trail{width:39%;font-size:10px}
+ .sky .history-toggle .trail .jet{width:16px}
+ .sky .airpath{opacity:0}
+ .sky .moon{right:6%;top:5%}
+ .sky .seal:after{opacity:.2}
+}
+@media(max-width:395px){
+ .sky .metric.movement .buddy{width:74px;top:calc(50% - 37px);right:3%}
+ .sky .metric .seal{transform:scale(.66) rotate(12deg)}
+ .sky .case-panel .detective{width:58px}
+}
+@media(max-width:347px){
+ .sky .metric .seal{display:none}
+ .sky .metric.movement .buddy{width:49px;top:11px}
+ .sky .cat.detective,.sky .pd-panel .count{width:52px;right:4%}
+ .sky .aircraft{width:58%;height:58%}
+}
+@media(prefers-reduced-motion:reduce){
+ .sky *,.sky *:after,.sky *:before{animation:none!important;transition:none!important}
+ .sky .aircraft i,.sky #pause{display:none}
+}
+
+body.sky.night[data-mood] :is(.metric,.message-panel,.progress-card,.history-panel,.pd-panel,.case-panel,.feed,.guide-dialog,.site-footer,.share-card){background:linear-gradient(115deg,#142948,#163a56);border-color:#446888}
+body.sky.night[data-mood] .metric.movement{background:linear-gradient(120deg,#1f365c,#2a4162)}
+body.sky.night[data-mood] .message-panel{background:linear-gradient(104deg,#123750,#13465b)}
+body.sky.night[data-mood=retrogressed] .message-panel{background:linear-gradient(120deg,#4e2944,#213458)}
+body.sky.night[data-mood] :is(.metric-label-row a,.byline,.secondary-action,.section-chip,.guide-close,.guide-dialog p,.share-preview,.progress-stats span,.feed-head,.chart-info,.pd-modal-text,#historySourceLink){background-color:#244361;color:#e3f6ff}
+body.sky.night[data-mood] :is(.date-link,#movementValue,#messageKicker,#progressBadge,#historyPoint){color:#9cfae5}
+body.sky.night[data-mood=retrogressed] :is(#movementValue,#messageKicker){color:#ffbcaf}
+body.sky.night[data-mood] :is(.mini-link,.subvalue,.label,.seal,.history-toggle strong,.byline a,.feed-head span,.distance,.tool-head span,.history-legend,.small-clear,#historyInsight,.history-toggle em,.history-toggle:after,.official-link,.feed-status span){color:#cae6ff}
+body.sky.night[data-mood] .history-toggle:after,body.sky.night[data-mood] .official-link{background:#214266}
+body.sky.night .chart-wrap{background:#cbdcec}
+.sky .metric .seal:after{width:20px}
+@media(min-width:881px){.sky .metric .seal:after{display:none}}
+@media(min-width:961px){.sky[data-mood=retrogressed] .message-panel .buddy{width:101px;top:4px;right:27%}}
+@media(min-width:961px) and (max-width:1080px){.sky[data-mood=retrogressed] .message-panel .buddy{display:none}.sky[data-mood=retrogressed] .metric.movement .buddy{display:block;top:12px;right:24px;width:110px}.sky[data-mood=retrogressed] .metric.movement .trail{display:none}}
+@media(min-width:761px) and (max-width:960px){.sky[data-mood=retrogressed] .message-panel .buddy{width:76px;right:3%;top:10px}}
+@media(max-width:480px){.sky .ticket{width:51px;top:62px}.sky .metric .seal:after{display:none}}
+@media(min-width:1151px){
+ .sky .metric .seal{right:10px;top:36px;transform:scale(.74) rotate(12deg);transform-origin:right center}
+}
+@media(min-width:881px) and (max-width:1150px){
+ .sky .metric .seal{top:5px;transform:scale(.81) rotate(12deg);transform-origin:right top}
+}
+@media(min-width:961px) and (max-width:1150px){
+ .sky .message-panel .buddy{right:32%}
+}
+body.sky.night[data-mood] .chart.chart-wrap{background:#d4e6f5}
+body.sky.night[data-mood] .guide-close{color:#12354f;background:#bef0ef}
+.sky .message-panel:after{mask-image:linear-gradient(90deg,transparent,black 30% 80%,transparent)}
+.sky .aircraft i{left:27%;top:78%}
+@media(min-width:881px) and (max-width:1150px){.sky .metric.movement .trail{width:26%;right:5%}}
+@media(max-width:760px){.sky .metric.movement .label:after{content:"TW ✈ USA";font-size:10px;margin-left:5px;padding-inline:4px}}
+@media(max-width:555px){
+ .sky #horizon:before{background-size:129% 78%;background-position:right 25%;mask-image:linear-gradient(-90deg,#000 0 18%,transparent 34%);mask-composite:intersect;mask-image:linear-gradient(-90deg,#000 0 18%,transparent 34%),linear-gradient(transparent 6%,#000 18% 60%,transparent 82%)}
+}
+
+#displayControls {
+  position:fixed; right:10px; bottom:max(10px,env(safe-area-inset-bottom));
+  z-index:12;display:flex;align-items:center;padding:3px;
+  background:#fffffff5;border-radius:30px;border:1px solid #abccdc;box-shadow:0 3px 18px #183a551c;
+}
+#displayControls button {
+  width:37px;min-width:0;min-height:37px;padding:0;border-radius:50%;
+  font:700 19px system-ui;background:transparent;color:#1b536e;box-shadow:none;
+}
+#displayControls button[aria-pressed=true]{background:#154760;color:#fff}
+#displayControls button:focus-visible,#pat:focus-visible{outline:3px solid #227bad}
+body:has(input:focus) #displayControls{display:none}
+.sky .post-link {
+  width:auto;display:inline;padding:0;min-height:0;border:0;background:none;color:var(--accent-strong);
+  font:inherit;text-decoration:underline;text-underline-offset:3px;box-shadow:none;
+}
+.sky #postcard{max-height:92dvh;overflow:auto}
+.sky #print{max-height:60dvh;object-fit:contain}
+.sky #noticeText{color:#704700}
+.sky .metric.movement .label:after{margin-left:7px;color:var(--accent-strong)}
+body.sky.night #noticeText{color:#704700}
+@media(prefers-reduced-motion:reduce){#pause{display:none}}
+@media(max-width:760px){.sky .site-footer{margin-bottom:45px}}
